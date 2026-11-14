@@ -240,3 +240,73 @@ class GorraProcesamientoTests(TestCase):
         self.assertIn("imagen", ctx.exception.message_dict)
         self.assertFalse(Gorra.objects.filter(slug="rota").exists())
         self.assertEqual(list(Path(self.media).rglob("*.*")), [])
+
+
+class GorraCicloDeVidaTests(TestCase):
+    """Pruebas del borrado de archivos al reemplazar o eliminar."""
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        """Usa una carpeta media temporal."""
+        super().setUpClass()
+        cls.media = tempfile.mkdtemp()
+        cls.override = override_settings(MEDIA_ROOT=cls.media)
+        cls.override.enable()
+
+    @classmethod
+    def tearDownClass(cls) -> None:
+        """Borra la carpeta media temporal."""
+        cls.override.disable()
+        shutil.rmtree(cls.media, ignore_errors=True)
+        super().tearDownClass()
+
+    def _guardar(self, slug: str = "gorra") -> Gorra:
+        """Crea y guarda una gorra con imagen y miniatura."""
+        gorra = Gorra(
+            nombre="Gorra",
+            slug=slug,
+            precio=Decimal("10"),
+            imagen=SimpleUploadedFile("foto.png", crear_imagen("PNG", (300, 300))),
+        )
+        with self.captureOnCommitCallbacks(execute=True):
+            gorra.save()
+        return gorra
+
+    def test_eliminar_gorra_borra_sus_dos_archivos(self) -> None:
+        """Al eliminar la gorra desaparecen la imagen y la miniatura del disco."""
+        gorra = self._guardar()
+        rutas = [Path(gorra.imagen.path), Path(gorra.imagen_miniatura.path)]
+        self.assertTrue(all(r.exists() for r in rutas))
+        with self.captureOnCommitCallbacks(execute=True):
+            gorra.delete()
+        self.assertFalse(any(r.exists() for r in rutas))
+
+    def test_reemplazar_imagen_borra_los_archivos_anteriores(self) -> None:
+        """Al reemplazar la imagen se borran la anterior y su miniatura."""
+        gorra = self._guardar()
+        anteriores = [Path(gorra.imagen.path), Path(gorra.imagen_miniatura.path)]
+        gorra.imagen = SimpleUploadedFile("otra.png", crear_imagen("PNG", (200, 200)))
+        with self.captureOnCommitCallbacks(execute=True):
+            gorra.save()
+        self.assertFalse(any(r.exists() for r in anteriores))
+        self.assertTrue(Path(gorra.imagen.path).exists())
+        self.assertTrue(Path(gorra.imagen_miniatura.path).exists())
+
+    def test_guardar_sin_cambiar_imagen_conserva_los_archivos(self) -> None:
+        """Un guardado que no cambia la imagen no borra nada."""
+        gorra = self._guardar()
+        rutas = [Path(gorra.imagen.path), Path(gorra.imagen_miniatura.path)]
+        gorra = Gorra.objects.get(pk=gorra.pk)
+        gorra.nombre = "Otro nombre"
+        with self.captureOnCommitCallbacks(execute=True):
+            gorra.save()
+        self.assertTrue(all(r.exists() for r in rutas))
+
+    def test_borrar_gorra_con_archivo_faltante_no_falla(self) -> None:
+        """Si un archivo ya no existe, el borrado no falla y queda en el log."""
+        gorra = self._guardar()
+        Path(gorra.imagen.path).unlink()
+        with self.assertLogs("catalogo.signals", level="WARNING"):
+            with self.captureOnCommitCallbacks(execute=True):
+                gorra.delete()
+        self.assertFalse(Gorra.objects.filter(pk=gorra.pk).exists())

@@ -69,3 +69,10 @@
 - Decisiones: solo se cambiaron constantes; mensajes y pruebas leen los valores de settings.
 - Verificación: manage.py test: 14 pruebas OK, sin líneas DEBUG de Pillow; check sin errores.
 - Pendientes o desviaciones: ninguna.
+
+## 2.4 — Ciclo de vida de los archivos (2026-11-14)
+- Hecho: señales (pre_save, post_save, post_delete) que borran imagen y miniatura al reemplazar la imagen o eliminar la gorra, con transaction.on_commit; si el archivo no existe, no falla y se registra en el log; media/ se sirve solo con DEBUG=True en config/urls.py.
+- Archivos: catalogo/signals.py, catalogo/apps.py, catalogo/tests.py, config/urls.py, docs/BITACORA.md
+- Decisiones: pre_save solo anota los archivos anteriores y el borrado se programa en post_save, para no borrar antes de que se guarde la fila; media/ ya estaba en .gitignore.
+- Verificación: manage.py test: 18 pruebas OK; check sin errores; ruta media presente con DEBUG=True y ausente con DEBUG=False.
+- Pendientes o desviaciones: PENDIENTE (riesgo de la 2.3): si falla el guardado en la base de datos después de escribir las imágenes nuevas, esos archivos nuevos pueden quedar sueltos; no se resuelve en esta subetapa.
