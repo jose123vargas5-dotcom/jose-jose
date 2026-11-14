@@ -9,8 +9,10 @@ from io import BytesIO
 
 from django.conf import settings
 from django.core.exceptions import ValidationError
+from django.contrib.auth import get_user_model
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import TestCase, override_settings
+from django.urls import reverse
 from PIL import Image
 
 from . import models as modulo_modelos
@@ -310,3 +312,98 @@ class GorraCicloDeVidaTests(TestCase):
             with self.captureOnCommitCallbacks(execute=True):
                 gorra.delete()
         self.assertFalse(Gorra.objects.filter(pk=gorra.pk).exists())
+
+
+class GorraAdminTests(TestCase):
+    """Pruebas del admin: crear, editar, desactivar y mensajes de error."""
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        """Usa una carpeta media temporal."""
+        super().setUpClass()
+        cls.media = tempfile.mkdtemp()
+        cls.override = override_settings(MEDIA_ROOT=cls.media)
+        cls.override.enable()
+
+    @classmethod
+    def tearDownClass(cls) -> None:
+        """Borra la carpeta media temporal."""
+        cls.override.disable()
+        shutil.rmtree(cls.media, ignore_errors=True)
+        super().tearDownClass()
+
+    def setUp(self) -> None:
+        """Inicia sesión como administrador."""
+        usuario = get_user_model().objects.create_superuser("admin", "a@a.cl", "clave-segura-123")
+        self.client.force_login(usuario)
+
+    def _datos(self, **extra: object) -> dict[str, object]:
+        """Datos mínimos del formulario de una gorra."""
+        datos: dict[str, object] = {
+            "nombre": "Gorra Roja",
+            "slug": "gorra-roja",
+            "precio": "9990",
+            "activa": "on",
+        }
+        datos.update(extra)
+        return datos
+
+    def test_crear_editar_y_desactivar_desde_el_admin(self) -> None:
+        """Se puede crear con imagen, editar el precio y desactivar la gorra."""
+        imagen = SimpleUploadedFile("roja.png", crear_imagen("PNG", (500, 400)))
+        with self.captureOnCommitCallbacks(execute=True):
+            r = self.client.post(reverse("admin:catalogo_gorra_add"), self._datos(imagen=imagen))
+        self.assertEqual(r.status_code, 302)
+        gorra = Gorra.objects.get(slug="gorra-roja")
+        self.assertTrue(gorra.imagen_miniatura)
+
+        url = reverse("admin:catalogo_gorra_change", args=[gorra.pk])
+        r = self.client.get(url)
+        self.assertContains(r, "Miniatura de Gorra Roja")
+
+        r = self.client.post(url, self._datos(precio="12990"))
+        self.assertEqual(r.status_code, 302)
+        gorra.refresh_from_db()
+        self.assertEqual(gorra.precio, Decimal("12990"))
+
+        r = self.client.post(url, self._datos(precio="12990", activa=""))
+        gorra.refresh_from_db()
+        self.assertFalse(gorra.activa)
+
+    def test_activa_se_edita_desde_la_lista(self) -> None:
+        """La lista permite marcar o desmarcar `activa` sin abrir la gorra."""
+        gorra = Gorra.objects.create(nombre="A", slug="a", precio=Decimal("1"))
+        r = self.client.get(reverse("admin:catalogo_gorra_changelist"))
+        self.assertContains(r, 'name="form-0-activa"')
+        datos = {
+            "form-TOTAL_FORMS": "1",
+            "form-INITIAL_FORMS": "1",
+            "form-MIN_NUM_FORMS": "0",
+            "form-MAX_NUM_FORMS": "1000",
+            "form-0-id": str(gorra.pk),
+            "_save": "Guardar",
+        }
+        self.client.post(reverse("admin:catalogo_gorra_changelist"), datos)
+        gorra.refresh_from_db()
+        self.assertFalse(gorra.activa)
+
+    def test_mensajes_de_error_de_imagen(self) -> None:
+        """Cada imagen inválida muestra un error en español dentro del formulario."""
+        lado = settings.IMAGEN_LADO_MAXIMO_PX + 1
+        casos = {
+            "texto": SimpleUploadedFile("falsa.jpg", b"texto"),
+            "gif": SimpleUploadedFile("a.gif", crear_imagen("GIF")),
+            "pesada": SimpleUploadedFile(
+                "p.png", crear_imagen() + b"0" * (settings.IMAGEN_PESO_MAXIMO_BYTES + 1)
+            ),
+            "enorme": SimpleUploadedFile("e.png", crear_imagen("PNG", (lado, 10))),
+        }
+        for nombre, archivo in casos.items():
+            with self.subTest(caso=nombre):
+                r = self.client.post(
+                    reverse("admin:catalogo_gorra_add"), self._datos(imagen=archivo)
+                )
+                self.assertEqual(r.status_code, 200)
+                errores = r.context["adminform"].form.errors.get("imagen")
+                self.assertTrue(errores)
+                self.assertFalse(Gorra.objects.exists())

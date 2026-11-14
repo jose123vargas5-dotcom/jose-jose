@@ -76,3 +76,10 @@
 - Decisiones: pre_save solo anota los archivos anteriores y el borrado se programa en post_save, para no borrar antes de que se guarde la fila; media/ ya estaba en .gitignore.
 - Verificación: manage.py test: 18 pruebas OK; check sin errores; ruta media presente con DEBUG=True y ausente con DEBUG=False.
 - Pendientes o desviaciones: PENDIENTE (riesgo de la 2.3): si falla el guardado en la base de datos después de escribir las imágenes nuevas, esos archivos nuevos pueden quedar sueltos; no se resuelve en esta subetapa.
+
+## 2.5 — Admin (2026-11-14)
+- Hecho: GorraAdmin con list_display, search_fields, list_filter, activa editable en la lista y vista previa de la miniatura (readonly_fields); creado docs/OPERACION.md para un cliente sin conocimientos técnicos (límites vigentes de 10 MB y jpg/jpeg/png/webp, pasos para subir, editar y desactivar, reducción automática y eliminación de datos de ubicación, mensajes de error y respaldo de media/).
+- Archivos: catalogo/admin.py, catalogo/tests.py, config/settings/base.py, docs/OPERACION.md, docs/BITACORA.md
+- Decisiones: slug se autocompleta desde el nombre (prepopulated_fields) para no confundir al cliente; LANGUAGE_CODE estaba en 'en-us' y TIME_ZONE en 'UTC': se ajustaron a 'es-cl' y 'America/Santiago'.
+- Verificación: manage.py test: 21 pruebas OK (crear, editar, desactivar, activa desde la lista, mensajes de error); check sin errores.
+- Pendientes o desviaciones: ajuste de idioma y zona horaria fuera del texto original de la subetapa (autorizado). Sigue pendiente el riesgo de archivos sueltos de la 2.3/2.4.
