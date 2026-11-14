@@ -13,3 +13,10 @@
 - Decisiones: SECRET_KEY sin valor por defecto; si falta, ImproperlyConfigured con mensaje en español que nombra la variable.
 - Verificación: manage.py check OK con .env; sin .env falla nombrando SECRET_KEY; .env ignorado por git.
 - Pendientes o desviaciones: la lectura queda en settings.py (aún no hay paquete settings, Etapa 1).
+
+## 1.1 — Paquete de settings (2026-11-14)
+- Hecho: config/settings.py convertido en el paquete config/settings/ (__init__, base, dev, prod); eliminado settings.py.
+- Archivos: config/settings/{__init__,base,dev,prod}.py, docs/BITACORA.md
+- Decisiones: base.py conserva el contenido anterior (BASE_DIR sube un nivel más); dev y prod solo importan base.
+- Verificación: settings.py no existe; check OK con DJANGO_SETTINGS_MODULE=config.settings.dev y .prod.
+- Pendientes o desviaciones: manage.py/wsgi/asgi aún apuntan a config.settings; sin la variable de entorno el check falla hasta la 1.3.
