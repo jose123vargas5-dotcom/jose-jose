@@ -48,3 +48,10 @@
 - Decisiones: imagen e imagen_miniatura son FileField (ImageField exige Pillow, que llega en la 2.2); precio DecimalField con MinValueValidator(0); ordering -creada_en.
 - Verificación: migraciones creadas y aplicadas; manage.py test: 3 pruebas OK (precio negativo rechazado); check sin errores.
 - Pendientes o desviaciones: en la 2.2 habrá que decidir pasar imagen a ImageField (nueva migración).
+
+## 2.2 — Almacenamiento y validación de imágenes (2026-11-14)
+- Hecho: instalado Pillow 13.0.0; MEDIA_URL/MEDIA_ROOT y constantes de imagen en settings; validadores (extensión, peso, contenido real, lado mayor); upload_to seguro; imagen e imagen_miniatura pasan a ImageField.
+- Archivos: catalogo/validators.py, catalogo/models.py, catalogo/tests.py, catalogo/migrations/0002_imagen_validada.py, config/settings/base.py, requirements.txt, docs/BITACORA.md
+- Decisiones: constantes fijas en settings (no en .env, la etapa no pide variables); el nombre guardado es gorras/<año>/<mes>/<uuid>.<ext>.
+- Verificación: manage.py test: 9 pruebas OK; check sin errores; sin migraciones pendientes.
+- Pendientes o desviaciones: en dev, Pillow imprime líneas DEBUG en consola durante las pruebas.

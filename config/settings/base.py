@@ -164,3 +164,14 @@ LOGGING = {
         'level': 'INFO',
     },
 }
+
+
+# Archivos subidos (media)
+MEDIA_URL = '/media/'
+MEDIA_ROOT = BASE_DIR / "media"
+
+# Validación de imágenes (sin SVG ni GIF)
+IMAGEN_FORMATOS_PERMITIDOS = ['jpg', 'jpeg', 'png', 'webp']
+IMAGEN_PESO_MAXIMO_MB = 5
+IMAGEN_PESO_MAXIMO_BYTES = IMAGEN_PESO_MAXIMO_MB * 1024 * 1024
+IMAGEN_LADO_MAXIMO_PX = 6000
