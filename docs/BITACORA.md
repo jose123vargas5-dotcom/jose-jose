@@ -55,3 +55,10 @@
 - Decisiones: constantes fijas en settings (no en .env, la etapa no pide variables); el nombre guardado es gorras/<año>/<mes>/<uuid>.<ext>.
 - Verificación: manage.py test: 9 pruebas OK; check sin errores; sin migraciones pendientes.
 - Pendientes o desviaciones: en dev, Pillow imprime líneas DEBUG en consola durante las pruebas.
+
+## 2.3 — Procesamiento de imágenes (2026-11-14)
+- Hecho: al guardar una imagen nueva se corrige la orientación EXIF, se eliminan los metadatos, se reduce a 1200 px y se guarda en WebP (85); se genera la miniatura de 400 px.
+- Archivos: catalogo/imagenes.py, catalogo/models.py, catalogo/tests.py, docs/ARQUITECTURA.md, docs/BITACORA.md
+- Decisiones: "imagen nueva" = archivo aún no escrito en disco (_committed False), así un save() posterior no reprocesa; ambas imágenes se procesan en memoria antes de asignarlas, para no dejar nada a medias.
+- Verificación: manage.py test: 14 pruebas OK (4000 px, EXIF/GPS, orientación, sin reprocesar, falla de Pillow); check sin errores.
+- Pendientes o desviaciones: ninguna.

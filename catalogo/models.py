@@ -1,14 +1,25 @@
 """Modelos de la app `catalogo`."""
 
+import logging
 import uuid
 from datetime import date
 from decimal import Decimal
 from pathlib import PurePath
+from typing import Any
 
+from django.core.exceptions import ValidationError
 from django.core.validators import MinValueValidator
 from django.db import models
 
+from .imagenes import (
+    ERRORES_PILLOW,
+    LADO_MAXIMO_IMAGEN_PX,
+    LADO_MAXIMO_MINIATURA_PX,
+    procesar_imagen,
+)
 from .validators import validar_contenido_imagen, validar_extension, validar_peso
+
+logger = logging.getLogger(__name__)
 
 
 def ruta_imagen(instancia: "Gorra", nombre_archivo: str) -> str:
@@ -83,3 +94,47 @@ class Gorra(models.Model):
             El nombre de la gorra.
         """
         return self.nombre
+
+    def save(self, *args: Any, **kwargs: Any) -> None:
+        """Guarda la gorra, procesando la imagen solo si es nueva.
+
+        Una imagen nueva es la que aún no se escribió en el almacenamiento
+        (`_committed` es False). Si Pillow falla, no se guarda nada.
+
+        Args:
+            *args: Argumentos posicionales de `Model.save`.
+            **kwargs: Argumentos con nombre de `Model.save`.
+
+        Raises:
+            ValidationError: Si la imagen no se puede procesar.
+        """
+        if self.imagen and not self.imagen._committed:
+            self._procesar_imagenes()
+        elif not self.imagen and self.imagen_miniatura:
+            self.imagen_miniatura = ""
+        super().save(*args, **kwargs)
+
+    def _procesar_imagenes(self) -> None:
+        """Genera la imagen optimizada y su miniatura, ambas en memoria.
+
+        Solo después de que las dos se procesaron bien se asignan al modelo,
+        así no queda nada a medias si algo falla.
+
+        Raises:
+            ValidationError: Si Pillow no puede procesar la imagen.
+        """
+        try:
+            principal = procesar_imagen(self.imagen.file, LADO_MAXIMO_IMAGEN_PX)
+            miniatura = procesar_imagen(self.imagen.file, LADO_MAXIMO_MINIATURA_PX)
+        except ERRORES_PILLOW as exc:
+            logger.error(
+                "No se pudo procesar la imagen de la gorra %r: %s",
+                self.nombre,
+                exc,
+                exc_info=True,
+            )
+            raise ValidationError(
+                {"imagen": "No pudimos procesar la imagen. Prueba con otra foto."}
+            ) from exc
+        self.imagen = principal
+        self.imagen_miniatura = miniatura
