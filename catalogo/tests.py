@@ -7,6 +7,7 @@ from unittest import mock
 from decimal import Decimal
 from io import BytesIO
 
+from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import TestCase, override_settings
@@ -92,12 +93,13 @@ class GorraImagenTests(TestCase):
             gorra.full_clean()
         self.assertIn("no es una imagen válida", str(ctx.exception))
 
-    def test_archivo_de_mas_de_5_mb_es_rechazado(self) -> None:
-        """Un archivo de más de 5 MB se rechaza y el mensaje indica el límite."""
-        gorra = self._gorra("grande.png", crear_imagen() + b"0" * (5 * 1024 * 1024 + 1))
+    def test_archivo_sobre_el_peso_maximo_es_rechazado(self) -> None:
+        """Un archivo sobre el peso máximo se rechaza y el mensaje indica el límite."""
+        exceso = settings.IMAGEN_PESO_MAXIMO_BYTES + 1
+        gorra = self._gorra("grande.png", crear_imagen() + b"0" * exceso)
         with self.assertRaises(ValidationError) as ctx:
             gorra.full_clean()
-        self.assertIn("5 MB", str(ctx.exception))
+        self.assertIn(f"{settings.IMAGEN_PESO_MAXIMO_MB} MB", str(ctx.exception))
 
     def test_svg_y_gif_son_rechazados(self) -> None:
         """SVG y GIF no están permitidos aunque el contenido sea válido."""
@@ -111,11 +113,12 @@ class GorraImagenTests(TestCase):
                     self._gorra(nombre, contenido).full_clean()
 
     def test_lado_mayor_excedido_es_rechazado(self) -> None:
-        """Una imagen con lado mayor de 6000 px se rechaza."""
-        gorra = self._gorra("enorme.png", crear_imagen("PNG", (6001, 10)))
+        """Una imagen con el lado mayor sobre el máximo de entrada se rechaza."""
+        lado = settings.IMAGEN_LADO_MAXIMO_PX + 1
+        gorra = self._gorra("enorme.png", crear_imagen("PNG", (lado, 10)))
         with self.assertRaises(ValidationError) as ctx:
             gorra.full_clean()
-        self.assertIn("6000", str(ctx.exception))
+        self.assertIn(str(settings.IMAGEN_LADO_MAXIMO_PX), str(ctx.exception))
 
     def test_imagen_valida_se_guarda_sin_nombre_original(self) -> None:
         """El archivo guardado usa gorras/<año>/<mes>/<uuid>.<ext>."""

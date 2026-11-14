@@ -62,3 +62,10 @@
 - Decisiones: "imagen nueva" = archivo aún no escrito en disco (_committed False), así un save() posterior no reprocesa; ambas imágenes se procesan en memoria antes de asignarlas, para no dejar nada a medias.
 - Verificación: manage.py test: 14 pruebas OK (4000 px, EXIF/GPS, orientación, sin reprocesar, falla de Pillow); check sin errores.
 - Pendientes o desviaciones: ninguna.
+
+## 2.2 (ajuste) — Límites de imagen y logger PIL (2026-11-14)
+- Hecho: peso máximo 5 → 10 MB y lado mayor máximo de entrada 6000 → 8000 px; logger PIL en WARNING.
+- Archivos: config/settings/base.py, catalogo/tests.py, docs/ARQUITECTURA.md, docs/BITACORA.md
+- Decisiones: solo se cambiaron constantes; mensajes y pruebas leen los valores de settings.
+- Verificación: manage.py test: 14 pruebas OK, sin líneas DEBUG de Pillow; check sin errores.
+- Pendientes o desviaciones: ninguna.
