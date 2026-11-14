@@ -20,3 +20,24 @@
 - Decisiones: base.py conserva el contenido anterior (BASE_DIR sube un nivel más); dev y prod solo importan base.
 - Verificación: settings.py no existe; check OK con DJANGO_SETTINGS_MODULE=config.settings.dev y .prod.
 - Pendientes o desviaciones: manage.py/wsgi/asgi aún apuntan a config.settings; sin la variable de entorno el check falla hasta la 1.3.
+
+## 1.2 — Lectura segura de variables (2026-11-14)
+- Hecho: creado docs/ARQUITECTURA.md con la decisión sobre django-environ; verificada la lectura de SECRET_KEY, DEBUG y ALLOWED_HOSTS.
+- Archivos: docs/ARQUITECTURA.md, docs/BITACORA.md
+- Decisiones: el código de lectura ya estaba en base.py desde la 0.2 (movido en la 1.1); no se reescribió.
+- Verificación: sin SECRET_KEY falla nombrándola; DEBUG=False da False; ALLOWED_HOSTS da 2 elementos; README lista las tres variables.
+- Pendientes o desviaciones: ninguna.
+
+## 1.3 — Puntos de entrada (2026-11-14)
+- Hecho: manage.py, wsgi.py y asgi.py usan config.settings.dev por defecto.
+- Archivos: manage.py, config/wsgi.py, config/asgi.py, docs/BITACORA.md
+- Decisiones: solo se cambió el valor por defecto de DJANGO_SETTINGS_MODULE; producción deberá definirlo en el entorno.
+- Verificación: grep muestra config.settings.dev en los tres; check sin variable de entorno usa dev (diffsettings).
+- Pendientes o desviaciones: ninguna.
+
+## 1.4 — Logging (2026-11-14)
+- Hecho: LOGGING en base.py con salida a consola; nivel DEBUG en dev y WARNING en prod.
+- Archivos: config/settings/base.py, dev.py, prod.py, docs/BITACORA.md
+- Decisiones: base define el logger raíz en INFO; dev y prod solo cambian el nivel.
+- Verificación: logger.warning de prueba aparece en consola; debug solo en dev.
+- Pendientes o desviaciones: ninguna.

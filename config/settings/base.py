@@ -139,3 +139,27 @@ MAILERS = {
         'BACKEND': 'django.core.mail.backends.console.EmailBackend',
     },
 }
+
+
+# Logging
+# Salida a consola; el nivel lo define cada entorno (dev: DEBUG, prod: WARNING).
+LOGGING = {
+    'version': 1,
+    'disable_existing_loggers': False,
+    'formatters': {
+        'estandar': {
+            'format': '{asctime} [{levelname}] {name}: {message}',
+            'style': '{',
+        },
+    },
+    'handlers': {
+        'consola': {
+            'class': 'logging.StreamHandler',
+            'formatter': 'estandar',
+        },
+    },
+    'root': {
+        'handlers': ['consola'],
+        'level': 'INFO',
+    },
+}
