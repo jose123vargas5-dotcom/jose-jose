@@ -41,3 +41,10 @@
 - Decisiones: base define el logger raíz en INFO; dev y prod solo cambian el nivel.
 - Verificación: logger.warning de prueba aparece en consola; debug solo en dev.
 - Pendientes o desviaciones: ninguna.
+
+## 2.1 — Modelo Gorra (2026-11-14)
+- Hecho: creada la app catalogo (registrada en INSTALLED_APPS) con el modelo Gorra, migración 0001 aplicada y 3 pruebas.
+- Archivos: catalogo/ (models.py, tests.py, migrations/0001_initial.py y archivos de startapp), config/settings/base.py, docs/BITACORA.md
+- Decisiones: imagen e imagen_miniatura son FileField (ImageField exige Pillow, que llega en la 2.2); precio DecimalField con MinValueValidator(0); ordering -creada_en.
+- Verificación: migraciones creadas y aplicadas; manage.py test: 3 pruebas OK (precio negativo rechazado); check sin errores.
+- Pendientes o desviaciones: en la 2.2 habrá que decidir pasar imagen a ImageField (nueva migración).
