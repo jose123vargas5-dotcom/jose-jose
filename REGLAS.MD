@@ -1,37 +1,51 @@
 # REGLAS.md — Catálogo de gorras (protocolo del agente)
 
-Este archivo contiene las reglas que aplican a **toda** subetapa. El detalle de cada subetapa está en `ETAPA-ACTUAL.md`; solo se te entregará la etapa que toca.
+Este archivo contiene las reglas que aplican a **toda** subetapa. El detalle de cada subetapa está en `etapa-N.md`; solo se te entregará el archivo de la etapa que toca.
 
 ## Protocolo de trabajo
 1. Lee este archivo completo y `ETAPA-ACTUAL.md` antes de generar cualquier código.
 2. Trabaja **una subetapa a la vez** (0.1, 0.2, 1.1...). Al terminarla, entrega el resumen y **detente**. No generes ni menciones código de subetapas posteriores hasta recibir autorización explícita.
-3. No modifiques `REGLAS.md` ni `ETAPA-ACTUAL.md`.
-4. Trabaja sobre el proyecto existente (`config`, entorno `.venv` activo). No ejecutes `startproject`.
+3. No modifiques `REGLAS.md` ni los archivos `etapa-*.md`. `ETAPA-ACTUAL.md` es una copia de la etapa vigente: ahí, y solo ahí, marcas las casillas que hayas verificado.
+4. Trabaja sobre el proyecto existente (`config`). No ejecutes `startproject`. Al empezar, comprueba que `.venv` esté activo; si no lo está, usa `.venv\Scripts\python` e indícalo en el resumen.
 5. Antes de crear un archivo, revisa si ya existe.
 6. No agregues dependencias que la subetapa no pida.
 7. Cada subetapa incluye al menos una prueba o comando de verificación.
+8. **No implementes nada fuera de la subetapa.** Si crees que algo extra sería útil, propónlo en el resumen y espera autorización.
 
 ## Resumen obligatorio al terminar cada subetapa
 Entrégalo en el chat, con este formato y orden:
 1. **Qué se hizo**: 2 a 4 líneas.
 2. **Archivos**: creados y modificados.
-3. **Comandos ejecutados** y su resultado, resumido.
+3. **Comandos ejecutados** y su resultado, resumido (incluye el total de pruebas).
 4. **Decisiones tomadas** y por qué (si las hubo).
 5. **Checklist**: cada casilla con el resultado real del comando que la verifica.
 6. **Desviaciones o problemas** respecto a las reglas o a la etapa.
-7. Cierre: "Detenido; espero autorización para continuar."
+7. **Commit**: mensaje y hash (desde la 0.2).
+8. Cierre: "Detenido; espero autorización para continuar."
 
 **Honestidad del resumen:** nunca marques una casilla como cumplida si no ejecutaste su verificación. Si no pudiste verificarla, escribe "no verificado" y explica por qué.
+
+## Commits (desde la 0.2, cuando ya existe `.gitignore`)
+- Un commit por subetapa, hecho al terminarla y antes de detenerte. Un ajuste posterior a una subetapa va en un commit aparte.
+- Condiciones previas: `python manage.py test` completo en verde y `python manage.py makemigrations --check` sin cambios pendientes.
+- Antes de commitear, revisa `git status`: no deben entrar `.env`, `db.sqlite3`, `media/` ni `.venv/`.
+- Mensaje en español con formato `tipo(ámbito): descripción` (por ejemplo, `feat(catalogo): lista paginada`).
+- Si algo quedó sin verificar, no commitees: indícalo en el resumen y espera instrucciones.
+
+## Cierre de etapa
+Al terminar la última subetapa de una etapa, además del resumen entrega **"Cambios respecto a la etapa"**, tomado de la bitácora, con tres listas: correcciones (algo que la etapa decía mal o dejaba ambiguo), agregados (algo nuevo que no estaba) y descartes (algo que resultó innecesario). No edites `etapa-N.md`: el usuario lo actualiza con esa lista.
 
 ## Reglas transversales de código
 - Docstrings en módulos, clases y funciones, estilo Google (`Args:`, `Returns:`, `Raises:`). Type hints en parámetros y retornos.
 - Ningún secreto en el código: todo vía `.env`.
+- Las constantes de negocio (por ejemplo, los límites de imagen) viven en settings. Los mensajes y las pruebas leen el valor de ahí; no repiten el número.
 - **Manejo de errores**:
   - Prohibido `except:` o `except Exception:` sin motivo; se captura la excepción específica.
   - Los errores de configuración fallan al arrancar, con mensaje claro en español que nombre la variable y apunte a `.env.example`.
   - Los errores de usuario nunca muestran trazas ni detalles internos; muestran un mensaje amable.
   - Todo error inesperado se registra con `logging` (no con `print`).
 - **Alertas al usuario**: mensajes en español, claros y con `role="alert"`. Se usa el framework `messages` de Django y se muestran con clases de alerta de Bootstrap.
+- **Plantillas**: las globales (`base.html`, `404.html`, `500.html`) viven en `templates/`, incluida en `TEMPLATES["DIRS"]`. Las de la app, en `catalogo/templates/catalogo/`.
 - **Estilos**: se rigen por la Etapa 4. Nunca estilos inline (`style="..."`) ni bloques `<style>` dentro de plantillas.
 
 ## Documentación
@@ -54,5 +68,7 @@ Forma parte de cada subetapa: si no está actualizada, la subetapa no está term
 - Verificación:
 - Pendientes o desviaciones:
 ```
+
+Si hay que ajustar algo de una subetapa ya cerrada, se agrega una entrada nueva titulada `<subetapa> (ajuste)`; la original no se toca. Las decisiones que no son de una sola subetapa o que quedan pendientes se anotan en *Pendientes o desviaciones*.
 
 La bitácora dice qué se hizo y cuándo; `ARQUITECTURA.md` dice qué se decidió y por qué, de forma duradera. No se reemplazan entre sí.

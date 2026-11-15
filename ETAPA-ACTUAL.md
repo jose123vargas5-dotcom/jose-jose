@@ -1,47 +1,22 @@
-# Etapa 2 — App `catalogo` y modelo `Gorra`
+# Etapa 3 — URLs y vista pública
 (Reglas generales en `REGLAS.md`.)
 
-## 2.1 Modelo
-- Crear la app `catalogo` y registrarla en `INSTALLED_APPS`.
-- Campos: nombre, slug (único), precio, imagen, imagen_miniatura (se llena en la 2.3), activa, creada_en.
-- Validaciones: nombre no vacío, precio mayor o igual a 0.
-- Índices en los campos de filtro y orden (`activa`, `creada_en`).
-- `__str__` y `Meta.ordering` definidos.
-- [ ] Migraciones creadas y aplicadas
-- [ ] Una gorra con precio negativo es rechazada por validación
+## 3.1 URLs
+- `catalogo/urls.py` con `app_name = "catalogo"` y la ruta `lista` en la raíz del sitio (`/`). El `config/urls.py` solo hace `include`.
+- [x] `reverse("catalogo:lista")` devuelve `/`
 
-## 2.2 Almacenamiento y validación de imágenes
-- Instalar Pillow (versión fija) y configurar `MEDIA_URL` (`/media/`) y `MEDIA_ROOT` (`BASE_DIR / "media"`).
-- Constantes en settings: formatos permitidos (jpg, jpeg, png, webp; **sin SVG ni GIF**), peso máximo de subida (5 MB) y lado mayor máximo de entrada (6000 px).
-- `upload_to` con función que genera un nombre seguro: `gorras/<año>/<mes>/<uuid>.<ext>`. Nunca se usa el nombre original del archivo.
-- Validadores en `catalogo/validators.py`: extensión, peso y **contenido real** (abrir con Pillow y llamar a `verify()`). No se confía en la extensión ni en el tipo MIME que declara el navegador.
-- Mensajes de error en español, sin términos técnicos y con el límite explícito (por ejemplo: "La imagen pesa más de 5 MB").
-- La imagen es opcional: el modelo debe tolerar gorras sin imagen.
-- [ ] Un archivo de texto renombrado como `.jpg` es rechazado
-- [ ] Un archivo de más de 5 MB es rechazado y el mensaje indica el límite
-- [ ] El archivo guardado no conserva el nombre original
+## 3.2 Vista con paginación
+- `GorraListView` (`ListView`) con solo gorras activas, orden explícito `-creada_en, -id` (el `id` desempata) y **12 por página**.
+- Consultas optimizadas, sin N+1. `only()` incluye solo los campos que usa la plantilla.
+- Plantilla `catalogo/lista.html` mínima, con miniaturas y sin estilos: los estilos son de la Etapa 4.
+- [x] Con 13 gorras hay 2 páginas (12 y 1)
+- [x] `assertNumQueries` da el mismo número de consultas con 1, 13 y 43 gorras
 
-## 2.3 Procesamiento de imágenes
-- Al guardar una imagen nueva: corregir la orientación según EXIF, **eliminar los metadatos** (EXIF, incluida la ubicación GPS), redimensionar a un máximo de 1200 px en el lado mayor y guardar optimizada en WebP (calidad 85).
-- Generar una miniatura de 400 px en el lado mayor en `imagen_miniatura`. La grilla usa la miniatura.
-- Procesar solo cuando la imagen cambia, no en cada `save()`.
-- Si Pillow falla al procesar, se lanza `ValidationError` con mensaje claro, se registra en el log y no se guarda nada a medias.
-- Agregar entrada en `docs/ARQUITECTURA.md`: por qué WebP y por qué 1200 px y 400 px.
-- [ ] Una imagen de 4000 px queda en 1200 px o menos
-- [ ] La imagen guardada no tiene metadatos EXIF
-- [ ] Guardar la gorra sin cambiar la imagen no vuelve a procesarla
-
-## 2.4 Ciclo de vida de los archivos
-- Al reemplazar la imagen o eliminar la gorra, se borran los archivos anteriores (original y miniatura) para no dejar huérfanos. Se hace con signals y `transaction.on_commit`.
-- Si el archivo ya no existe, el borrado no falla; se registra en el log.
-- En desarrollo, `media/` se sirve solo con `DEBUG=True` (en el `urls.py` global, dentro de `if settings.DEBUG`).
-- `media/` está en `.gitignore`.
-- [ ] Eliminar una gorra borra sus dos archivos del disco
-- [ ] Reemplazar la imagen borra los archivos anteriores
-
-## 2.5 Admin
-- `list_display`, `search_fields`, `list_filter` y `activa` editable desde la lista.
-- Vista previa de la miniatura en el formulario del admin (`readonly_fields`).
-- Crear `docs/OPERACION.md`: cómo subir una gorra, formatos y peso permitidos (según 2.2), que las imágenes grandes se reducen solas (según 2.3), cómo activar o desactivar una gorra, qué significa cada mensaje de error de imagen y que la carpeta `media/` debe incluirse en los respaldos.
-- [ ] Se puede crear, editar y desactivar una gorra desde el admin
-- [ ] `docs/OPERACION.md` explica esos pasos sin términos técnicos
+## 3.3 Errores de navegación
+- Una página inexistente o inválida (`?page=abc`, `999`, `0`, `-1`) responde **404 propio**. No se redirige a la última página.
+- Plantillas propias `404.html` y `500.html` en `templates/` (incluida en `TEMPLATES["DIRS"]`), sin detalles técnicos.
+- El 500 se prueba simulando una falla y no debe mostrar traza ni el texto del error.
+- Agregar entrada en `docs/ARQUITECTURA.md` con el comportamiento elegido para páginas inexistentes y la política de paginación (12 por página, orden explícito).
+- [x] `?page=abc`, `999`, `0` y `-1` dan 404 y nunca 500
+- [x] El 500 no muestra traza ni el texto del error
+- [ ] La decisión sobre `?page=` quedó registrada en `docs/ARQUITECTURA.md`
