@@ -21,6 +21,11 @@ from .validators import validar_contenido_imagen, validar_extension, validar_pes
 
 logger = logging.getLogger(__name__)
 
+MENSAJE_PRECIO_CERO = (
+    "No se puede activar una gorra con precio 0. "
+    "Ponle un precio mayor a 0 o déjala inactiva."
+)
+
 
 def ruta_imagen(instancia: "Gorra", nombre_archivo: str) -> str:
     """Genera una ruta segura para guardar una imagen.
@@ -94,6 +99,16 @@ class Gorra(models.Model):
             El nombre de la gorra.
         """
         return self.nombre
+
+    def clean(self) -> None:
+        """Impide activar una gorra con precio 0.
+
+        Raises:
+            ValidationError: Si la gorra está activa y su precio es 0.
+        """
+        super().clean()
+        if self.activa and self.precio is not None and self.precio == 0:
+            raise ValidationError({"activa": MENSAJE_PRECIO_CERO})
 
     def save(self, *args: Any, **kwargs: Any) -> None:
         """Guarda la gorra, procesando la imagen solo si es nueva.

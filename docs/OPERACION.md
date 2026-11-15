@@ -30,6 +30,16 @@ Haz clic en su nombre en la lista, cambia lo que necesites (nombre, precio o fot
 
 Una gorra desactivada no se muestra en el catálogo, pero no se pierde: puedes activarla de nuevo cuando quieras. En cambio, si usas **Eliminar**, la gorra y sus fotos se borran para siempre.
 
+## Una gorra con precio 0 no se puede activar
+Si marcas **Activa** en una gorra con precio 0, al guardar verás este mensaje junto a la casilla y no se guardará nada:
+
+*No se puede activar una gorra con precio 0. Ponle un precio mayor a 0 o déjala inactiva.*
+
+Qué hacer: escribe el precio (mayor a 0) y vuelve a guardar, o deja la gorra desmarcada. Esto vale tanto en el formulario de la gorra como al editar desde la lista. Las gorras de la carga múltiple nacen inactivas con precio 0, así que primero ponles precio y luego actívalas.
+
+## Usuarios y grupos
+Solo el **superusuario** puede crear usuarios y grupos y asignarles permisos. Al hacerlo, la lista de permisos muestra únicamente los del catálogo (agregar, cambiar, borrar y ver gorras); los de otras partes del sistema no aparecen, para que nadie los asigne por error.
+
 ## Fotos: qué se acepta
 - Formatos: **JPG, JPEG, PNG y WEBP**. No se aceptan GIF ni SVG.
 - Peso máximo: **10 MB** por foto.

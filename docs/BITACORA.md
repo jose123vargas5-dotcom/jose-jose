@@ -108,6 +108,13 @@
 ## 2.6 — Carga múltiple (2026-11-15)
 - Hecho: vista de admin "Carga múltiple" (hasta 10 fotos por envío, solo con permiso para agregar gorras); cada archivo crea una Gorra inactiva, precio 0, nombre sacado del archivo y slug único, con resumen por `messages` y redirección a inactivas. En la lista del admin `nombre`, `precio` y `activa` son editables.
 - Archivos: catalogo/admin.py, catalogo/templates/admin/catalogo/gorra/change_list.html y carga_multiple.html, catalogo/tests.py, docs/OPERACION.md, docs/ARQUITECTURA.md, docs/BITACORA.md
-- Decisiones: cada archivo en su propia transacción con full_clean() + save() (sin duplicar lógica); si falla se borran los archivos escritos; más de 10 archivos rechaza el envío completo (motivo en ARQUITECTURA.md).
-- Verificación: 6 pruebas nuevas (3 válidos, 2 válidos + 1 truncado, mismo nombre, sin permiso, sin archivos sueltos en media, más de 10); manage.py test: 36 pruebas OK; makemigrations --check sin cambios.
-- Pendientes o desviaciones: precio 0 queda como pide el plan; la decisión de impedir activar gorras con precio 0 está pendiente. Se ajustó la prueba existente de `activa` en la lista, que ahora también envía nombre y precio.
+- Decisiones: cada archivo en su propia transacción con full_clean() + save(); si falla se borran los archivos escritos; más de 10 archivos rechaza el envío completo. Ajuste: el límite pasó a settings (CARGA_MULTIPLE_MAX_ARCHIVOS = 10, fijo); se reforzó la prueba de edición en la lista y se agregó una de slugs con slug ya usado.
+- Verificación: 7 pruebas nuevas en CargaMultipleTests: 3 válidos, 2 válidos + 1 truncado, mismo nombre, mismo nombre con slug ya usado, más de 10, sin permiso, edición de nombre y precio en la lista (la ausencia de archivos sueltos en media se comprueba dentro de las dos primeras); manage.py test completo OK; makemigrations --check sin cambios.
+- Pendientes o desviaciones: precio 0 queda como pide el plan; impedir activar gorras con precio 0 está pendiente. La prueba existente de `activa` en la lista ahora también envía nombre y precio.
+
+## 2.6 (ajuste) — Precio 0, ayudas y permisos del admin (2026-11-15)
+- Hecho: `Gorra.clean()` impide activar una gorra con precio 0 (error en `activa`, en español; vale en formulario y lista); la app se muestra como "Catálogo"; ayuda del campo imagen con formatos, peso y tamaño leídos de settings; Grupos y Usuarios solo ofrecen permisos de `catalogo`.
+- Archivos: catalogo/models.py, catalogo/admin.py, catalogo/apps.py, catalogo/tests.py, docs/OPERACION.md, docs/ARQUITECTURA.md, docs/BITACORA.md
+- Decisiones: el texto de ayuda se pone desde el admin (sin migración); permisos filtrados con un mixin sobre GroupAdmin y UserAdmin; no se tocó la generación del slug porque no se genera al guardar (solo se autocompleta en el formulario con JavaScript).
+- Verificación: 12 pruebas nuevas (modelo 2, admin 10) y 1 ajustada; manage.py test: 49 pruebas OK; makemigrations --check sin cambios.
+- Pendientes o desviaciones: la prueba `test_precio_cero_y_sin_imagen_son_validos` pasó a ser con gorra inactiva (era activa por defecto). Slug sigue obligatorio; ayuda "Se completa solo..." sin aplicar. Al guardar un usuario o grupo, los permisos de otras apps que tuviera se pierden (el campo ya no los ofrece).

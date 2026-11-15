@@ -7,9 +7,12 @@ from unittest import mock
 from decimal import Decimal
 from io import BytesIO
 
+from django.apps import apps
 from django.conf import settings
+from django.contrib import admin as dj_admin
 from django.core.exceptions import ValidationError
 from django.contrib.auth import get_user_model
+from django.contrib.auth.models import Permission
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import TestCase, override_settings
 from django.urls import reverse
@@ -17,7 +20,7 @@ from PIL import Image
 
 from . import models as modulo_modelos
 
-from .models import Gorra
+from .models import MENSAJE_PRECIO_CERO, Gorra
 
 
 def crear_imagen(formato: str = "PNG", tamano: tuple[int, int] = (20, 20)) -> bytes:
@@ -52,13 +55,24 @@ class GorraModeloTests(TestCase):
             gorra.full_clean()
         self.assertIn("nombre", ctx.exception.message_dict)
 
-    def test_precio_cero_y_sin_imagen_son_validos(self) -> None:
-        """Precio 0 es válido y la imagen es opcional."""
-        gorra = Gorra(nombre="Gorra", slug="gorra", precio=Decimal("0"))
+    def test_precio_cero_inactiva_y_sin_imagen_son_validos(self) -> None:
+        """Precio 0 es válido si la gorra está inactiva; la imagen es opcional."""
+        gorra = Gorra(nombre="Gorra", slug="gorra", precio=Decimal("0"), activa=False)
         gorra.full_clean()
         gorra.save()
         self.assertEqual(str(gorra), "Gorra")
-        self.assertTrue(gorra.activa)
+        self.assertFalse(gorra.activa)
+
+    def test_no_se_puede_activar_con_precio_cero(self) -> None:
+        """Una gorra activa con precio 0 no pasa `full_clean` y el error está en `activa`."""
+        gorra = Gorra(nombre="Gorra", slug="gorra", precio=Decimal("0"), activa=True)
+        with self.assertRaises(ValidationError) as ctx:
+            gorra.full_clean()
+        self.assertEqual(ctx.exception.message_dict["activa"], [MENSAJE_PRECIO_CERO])
+
+    def test_activa_con_precio_mayor_a_cero_es_valida(self) -> None:
+        """Con precio mayor a 0 se puede activar."""
+        Gorra(nombre="Gorra", slug="gorra", precio=Decimal("1"), activa=True).full_clean()
 
 
 class GorraImagenTests(TestCase):
@@ -606,7 +620,7 @@ class CargaMultipleTests(TestCase):
 
     def test_mas_de_diez_se_rechaza_completo(self) -> None:
         """Más de 10 archivos no carga ninguno."""
-        self._enviar([SimpleUploadedFile(f"{i}.png", crear_imagen("PNG")) for i in range(11)])
+        self._enviar([SimpleUploadedFile(f"{i}.png", crear_imagen("PNG")) for i in range(settings.CARGA_MULTIPLE_MAX_ARCHIVOS + 1)])
         self.assertEqual(Gorra.objects.count(), 0)
 
     def test_usuario_sin_permiso_no_puede_usarla(self) -> None:
@@ -619,12 +633,178 @@ class CargaMultipleTests(TestCase):
         self.assertEqual(r.status_code, 403)
         self.assertEqual(Gorra.objects.count(), 0)
 
+    def test_mismo_nombre_en_el_envio_y_slug_ya_usado(self) -> None:
+        """Con un slug ya usado en la base, los del envío siguen -2, -3."""
+        Gorra.objects.create(nombre="Roja", slug="roja", precio=Decimal("1"))
+        self._enviar([
+            SimpleUploadedFile("Roja.png", crear_imagen("PNG")),
+            SimpleUploadedFile("roja.png", crear_imagen("PNG")),
+        ])
+        slugs = sorted(Gorra.objects.values_list("slug", flat=True))
+        self.assertEqual(slugs, ["roja", "roja-2", "roja-3"])
+        self.assertEqual(len(set(slugs)), 3)
+
     def test_nombre_y_precio_editables_en_la_lista(self) -> None:
-        """La lista del admin permite editar nombre, precio y activa."""
-        from django.contrib import admin as dj_admin
+        """El formulario de la lista guarda nombre y precio nuevos en la base."""
         self.assertEqual(
             dj_admin.site._registry[Gorra].list_editable, ("nombre", "precio", "activa")
         )
+        gorra = Gorra.objects.create(nombre="Vieja", slug="vieja", precio=Decimal("1"), activa=False)
+        datos = {
+            "form-TOTAL_FORMS": "1",
+            "form-INITIAL_FORMS": "1",
+            "form-MIN_NUM_FORMS": "0",
+            "form-MAX_NUM_FORMS": "1000",
+            "form-0-id": str(gorra.pk),
+            "form-0-nombre": "Nueva",
+            "form-0-precio": "4990",
+            "form-0-activa": "on",
+            "_save": "Guardar",
+        }
+        self.client.post(reverse("admin:catalogo_gorra_changelist"), datos)
+        gorra.refresh_from_db()
+        self.assertEqual(gorra.nombre, "Nueva")
+        self.assertEqual(gorra.precio, Decimal("4990"))
+        self.assertTrue(gorra.activa)
 
 
+class AjusteAdminTests(TestCase):
+    """Pruebas del ajuste del admin: precio 0, textos de ayuda, nombre y permisos."""
 
+    @classmethod
+    def setUpClass(cls) -> None:
+        """Usa una carpeta media temporal."""
+        super().setUpClass()
+        cls.media = tempfile.mkdtemp()
+        cls.override = override_settings(MEDIA_ROOT=cls.media)
+        cls.override.enable()
+
+    @classmethod
+    def tearDownClass(cls) -> None:
+        """Borra la carpeta media temporal."""
+        cls.override.disable()
+        shutil.rmtree(cls.media, ignore_errors=True)
+        super().tearDownClass()
+
+    def setUp(self) -> None:
+        """Inicia sesión como superusuario."""
+        self.superusuario = get_user_model().objects.create_superuser(
+            "admin", "a@a.cl", "clave-segura-123"
+        )
+        self.client.force_login(self.superusuario)
+
+    def _datos_lista(self, gorra: Gorra, **extra: str) -> dict[str, str]:
+        """Datos del formulario de la lista del admin para una gorra."""
+        datos = {
+            "form-TOTAL_FORMS": "1",
+            "form-INITIAL_FORMS": "1",
+            "form-MIN_NUM_FORMS": "0",
+            "form-MAX_NUM_FORMS": "1000",
+            "form-0-id": str(gorra.pk),
+            "form-0-nombre": gorra.nombre,
+            "form-0-precio": str(gorra.precio),
+            "_save": "Guardar",
+        }
+        datos.update(extra)
+        return datos
+
+    def test_formulario_no_activa_con_precio_cero(self) -> None:
+        """El formulario de la gorra muestra el mensaje y no guarda."""
+        r = self.client.post(
+            reverse("admin:catalogo_gorra_add"),
+            {"nombre": "Cero", "slug": "cero", "precio": "0", "activa": "on"},
+        )
+        self.assertEqual(r.status_code, 200)
+        self.assertContains(r, MENSAJE_PRECIO_CERO)
+        self.assertEqual(Gorra.objects.count(), 0)
+
+    def test_formulario_permite_precio_cero_inactiva(self) -> None:
+        """Precio 0 con la gorra inactiva sí se guarda."""
+        r = self.client.post(
+            reverse("admin:catalogo_gorra_add"),
+            {"nombre": "Cero", "slug": "cero", "precio": "0"},
+        )
+        self.assertEqual(r.status_code, 302)
+        self.assertFalse(Gorra.objects.get(slug="cero").activa)
+
+    def test_lista_no_activa_con_precio_cero(self) -> None:
+        """Desde la lista no se puede activar una gorra con precio 0."""
+        gorra = Gorra.objects.create(nombre="A", slug="a", precio=Decimal("0"), activa=False)
+        r = self.client.post(
+            reverse("admin:catalogo_gorra_changelist"),
+            self._datos_lista(gorra, **{"form-0-activa": "on"}),
+        )
+        self.assertContains(r, MENSAJE_PRECIO_CERO)
+        gorra.refresh_from_db()
+        self.assertFalse(gorra.activa)
+
+    def test_lista_no_deja_en_cero_una_gorra_activa(self) -> None:
+        """Desde la lista tampoco se puede bajar a 0 el precio de una gorra activa."""
+        gorra = Gorra.objects.create(nombre="A", slug="a", precio=Decimal("5"), activa=True)
+        r = self.client.post(
+            reverse("admin:catalogo_gorra_changelist"),
+            self._datos_lista(gorra, **{"form-0-precio": "0", "form-0-activa": "on"}),
+        )
+        self.assertContains(r, MENSAJE_PRECIO_CERO)
+        gorra.refresh_from_db()
+        self.assertEqual(gorra.precio, Decimal("5"))
+
+    def test_nombre_visible_de_la_app(self) -> None:
+        """La app se muestra como "Catálogo" en el admin."""
+        self.assertEqual(apps.get_app_config("catalogo").verbose_name, "Catálogo")
+        r = self.client.get(reverse("admin:index"))
+        self.assertContains(r, "Catálogo")
+
+    def test_ayuda_de_imagen_lee_settings(self) -> None:
+        """El campo imagen explica formatos, peso y tamaño máximos desde settings."""
+        r = self.client.get(reverse("admin:catalogo_gorra_add"))
+        campo = r.context["adminform"].form.fields["imagen"]
+        for formato in settings.IMAGEN_FORMATOS_PERMITIDOS:
+            self.assertIn(formato.upper(), campo.help_text)
+        self.assertIn(f"{settings.IMAGEN_PESO_MAXIMO_MB} MB", campo.help_text)
+        self.assertIn(str(settings.IMAGEN_LADO_MAXIMO_PX), campo.help_text)
+        with override_settings(IMAGEN_PESO_MAXIMO_MB=3):
+            r = self.client.get(reverse("admin:catalogo_gorra_add"))
+            self.assertIn("3 MB", r.context["adminform"].form.fields["imagen"].help_text)
+
+    def _apps_de_permisos(self, campo) -> set[str]:
+        """Apps a las que pertenecen los permisos ofrecidos por un campo."""
+        return {p.content_type.app_label for p in campo.queryset}
+
+    def test_grupos_solo_ofrecen_permisos_del_catalogo(self) -> None:
+        """El formulario de Grupos no ofrece permisos de otras apps."""
+        r = self.client.get(reverse("admin:auth_group_add"))
+        campo = r.context["adminform"].form.fields["permissions"]
+        self.assertEqual(self._apps_de_permisos(campo), {"catalogo"})
+        self.assertTrue(campo.queryset.exists())
+
+    def test_usuarios_solo_ofrecen_permisos_del_catalogo(self) -> None:
+        """El formulario de Usuarios no ofrece permisos de otras apps."""
+        r = self.client.get(
+            reverse("admin:auth_user_change", args=[self.superusuario.pk])
+        )
+        campo = r.context["adminform"].form.fields["user_permissions"]
+        self.assertEqual(self._apps_de_permisos(campo), {"catalogo"})
+        self.assertTrue(campo.queryset.exists())
+
+    def test_superusuario_sigue_gestionando_usuarios_y_grupos(self) -> None:
+        """El superusuario accede a las listas y formularios de Usuarios y Grupos."""
+        for nombre, args in (
+            ("admin:auth_user_changelist", []),
+            ("admin:auth_group_changelist", []),
+            ("admin:auth_user_add", []),
+            ("admin:auth_group_add", []),
+            ("admin:auth_user_change", [self.superusuario.pk]),
+        ):
+            with self.subTest(vista=nombre):
+                self.assertEqual(self.client.get(reverse(nombre, args=args)).status_code, 200)
+
+    def test_staff_con_permisos_del_catalogo_no_gestiona_usuarios_ni_grupos(self) -> None:
+        """Un staff con permisos solo de catálogo no puede crear usuarios ni grupos."""
+        staff = get_user_model().objects.create_user(
+            "staff", "s@s.cl", "clave-segura-123", is_staff=True
+        )
+        staff.user_permissions.set(Permission.objects.filter(content_type__app_label="catalogo"))
+        self.client.force_login(staff)
+        self.assertEqual(self.client.get(reverse("admin:auth_group_add")).status_code, 403)
+        self.assertEqual(self.client.get(reverse("admin:auth_user_add")).status_code, 403)

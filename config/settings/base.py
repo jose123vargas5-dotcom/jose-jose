@@ -181,3 +181,6 @@ IMAGEN_FORMATOS_PERMITIDOS = ['jpg', 'jpeg', 'png', 'webp']
 IMAGEN_PESO_MAXIMO_MB = 10
 IMAGEN_PESO_MAXIMO_BYTES = IMAGEN_PESO_MAXIMO_MB * 1024 * 1024
 IMAGEN_LADO_MAXIMO_PX = 8000
+
+# Carga múltiple del admin: máximo de archivos por envío (ver docs/ARQUITECTURA.md)
+CARGA_MULTIPLE_MAX_ARCHIVOS = 10

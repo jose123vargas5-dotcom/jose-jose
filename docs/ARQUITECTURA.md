@@ -20,3 +20,7 @@
 ## Carga múltiple: máximo 10 archivos por envío
 - Decisión: la vista de admin Carga múltiple acepta hasta 10 archivos por envío; si se pasa, se rechaza el envío completo. Cada archivo se procesa de forma independiente (ull_clean() + save() dentro de su propia transacción) y crea una gorra inactiva, precio 0.
 - Motivo: cada imagen se procesa (Pillow, WebP, miniatura) dentro de la petición web; con fotos de hasta 10 MB y 8000 px, un lote grande podría agotar el tiempo o la memoria del servidor. 10 es suficiente para un lote de trabajo y mantiene la petición rápida.
+
+## Permisos de otras apps ocultos en Usuarios y Grupos
+- Decisión: en el admin de Grupos y de Usuarios, los campos de permisos solo ofrecen los de la app `catalogo`; los superusuarios siguen gestionando ambos.
+- Motivo: se ocultan los permisos de otras apps (auth, sessions, admin...) para evitar que se asignen por error; con ellos, un usuario del catálogo podría crear usuarios o cambiar permisos.
