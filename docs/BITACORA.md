@@ -83,3 +83,31 @@
 - Decisiones: slug se autocompleta desde el nombre (prepopulated_fields) para no confundir al cliente; LANGUAGE_CODE estaba en 'en-us' y TIME_ZONE en 'UTC': se ajustaron a 'es-cl' y 'America/Santiago'.
 - Verificación: manage.py test: 21 pruebas OK (crear, editar, desactivar, activa desde la lista, mensajes de error); check sin errores.
 - Pendientes o desviaciones: ajuste de idioma y zona horaria fuera del texto original de la subetapa (autorizado). Sigue pendiente el riesgo de archivos sueltos de la 2.3/2.4.
+
+## 3.1 — URLs (2026-11-14)
+- Hecho: catalogo/urls.py con app_name = "catalogo" y la ruta "lista"; config/urls.py solo hace include.
+- Archivos: catalogo/urls.py, config/urls.py, catalogo/tests.py, docs/BITACORA.md
+- Decisiones: la lista queda en la raíz del sitio ("/").
+- Verificación: prueba reverse("catalogo:lista") = "/": OK; manage.py test: 30 pruebas OK.
+- Pendientes o desviaciones: ninguna.
+
+## 3.2 — Vista con paginación (2026-11-14)
+- Hecho: GorraListView (ListView) con gorras activas, orden -creada_en, -id, 12 por página y plantilla catalogo/lista.html con miniaturas.
+- Archivos: catalogo/views.py, catalogo/templates/catalogo/lista.html, catalogo/tests.py, docs/BITACORA.md
+- Decisiones: only() solo con los campos que usa la plantilla; la plantilla es mínima y sin estilos (los estilos son de la Etapa 4).
+- Verificación: 13 gorras dan 2 páginas (12 y 1); assertNumQueries(2) con 1, 13 y 43 gorras; 30 pruebas OK.
+- Pendientes o desviaciones: ninguna.
+
+## 3.3 — Errores de navegación (2026-11-14)
+- Hecho: ?page inválido o fuera de rango responde 404 propio; plantillas templates/404.html y 500.html sin detalles técnicos; entrada en docs/ARQUITECTURA.md.
+- Archivos: templates/404.html, templates/500.html, config/settings/base.py (TEMPLATES DIRS), catalogo/tests.py, docs/ARQUITECTURA.md, docs/BITACORA.md
+- Decisiones: se eligió 404 (en vez de redirigir a la última página); el 500 se probó simulando una falla.
+- Verificación: ?page=abc, 999, 0 y -1 dan 404 (no 500); el 500 no muestra traza ni el texto del error; 30 pruebas OK.
+- Pendientes o desviaciones: sigue pendiente el riesgo de archivos sueltos de la 2.3/2.4.
+
+## 2.6 — Carga múltiple (2026-11-15)
+- Hecho: vista de admin "Carga múltiple" (hasta 10 fotos por envío, solo con permiso para agregar gorras); cada archivo crea una Gorra inactiva, precio 0, nombre sacado del archivo y slug único, con resumen por `messages` y redirección a inactivas. En la lista del admin `nombre`, `precio` y `activa` son editables.
+- Archivos: catalogo/admin.py, catalogo/templates/admin/catalogo/gorra/change_list.html y carga_multiple.html, catalogo/tests.py, docs/OPERACION.md, docs/ARQUITECTURA.md, docs/BITACORA.md
+- Decisiones: cada archivo en su propia transacción con full_clean() + save() (sin duplicar lógica); si falla se borran los archivos escritos; más de 10 archivos rechaza el envío completo (motivo en ARQUITECTURA.md).
+- Verificación: 6 pruebas nuevas (3 válidos, 2 válidos + 1 truncado, mismo nombre, sin permiso, sin archivos sueltos en media, más de 10); manage.py test: 36 pruebas OK; makemigrations --check sin cambios.
+- Pendientes o desviaciones: precio 0 queda como pide el plan; la decisión de impedir activar gorras con precio 0 está pendiente. Se ajustó la prueba existente de `activa` en la lista, que ahora también envía nombre y precio.

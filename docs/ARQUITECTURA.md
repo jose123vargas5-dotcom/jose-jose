@@ -12,3 +12,11 @@
 - Decisión: peso máximo de subida 10 MB y lado mayor máximo de entrada 8000 px (antes 5 MB y 6000 px). El logger ""PIL"" se fija en WARNING.
 - Motivo: las fotos de celular de 48 MP miden unos 8000 px de lado y pesan más de 5 MB, así que los límites anteriores las rechazaban; luego se reducen solas a 1200 px y WebP.
 - Motivo (logger): en DEBUG, Pillow escribe en los logs datos internos de las imágenes, incluidos los metadatos; se silencia por privacidad, ya que los metadatos (p. ej. ubicación GPS) se eliminan al guardar.
+
+## Páginas inexistentes y paginación del catálogo
+- Decisión: `?page=` fuera de rango o no numérico (`999`, `abc`, `0`, `-1`) responde 404 con plantilla propia; `?page=last` y la última página real funcionan. Paginación fija de 12 gorras por página, solo activas, con orden explícito `-creada_en, -id`.
+- Motivo: es el comportamiento nativo de ListView y evita que un enlace roto devuelva contenido distinto al pedido (y que se indexen páginas duplicadas); `-id` desempata gorras creadas en el mismo instante para que ninguna se repita ni se pierda entre páginas.
+
+## Carga múltiple: máximo 10 archivos por envío
+- Decisión: la vista de admin Carga múltiple acepta hasta 10 archivos por envío; si se pasa, se rechaza el envío completo. Cada archivo se procesa de forma independiente (ull_clean() + save() dentro de su propia transacción) y crea una gorra inactiva, precio 0.
+- Motivo: cada imagen se procesa (Pillow, WebP, miniatura) dentro de la petición web; con fotos de hasta 10 MB y 8000 px, un lote grande podría agotar el tiempo o la memoria del servidor. 10 es suficiente para un lote de trabajo y mantiene la petición rápida.

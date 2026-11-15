@@ -19,4 +19,4 @@
 - Agregar entrada en `docs/ARQUITECTURA.md` con el comportamiento elegido para páginas inexistentes y la política de paginación (12 por página, orden explícito).
 - [x] `?page=abc`, `999`, `0` y `-1` dan 404 y nunca 500
 - [x] El 500 no muestra traza ni el texto del error
-- [ ] La decisión sobre `?page=` quedó registrada en `docs/ARQUITECTURA.md`
+- [x] La decisión sobre `?page=` quedó registrada en `docs/ARQUITECTURA.md`

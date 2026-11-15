@@ -20,17 +20,19 @@ Entrégalo en el chat, con este formato y orden:
 4. **Decisiones tomadas** y por qué (si las hubo).
 5. **Checklist**: cada casilla con el resultado real del comando que la verifica.
 6. **Desviaciones o problemas** respecto a las reglas o a la etapa.
-7. **Commit**: mensaje y hash (desde la 0.2).
+7. **Commit sugerido**: archivos que lo componen y mensaje (desde la 0.2). El commit lo hace el usuario.
 8. Cierre: "Detenido; espero autorización para continuar."
 
 **Honestidad del resumen:** nunca marques una casilla como cumplida si no ejecutaste su verificación. Si no pudiste verificarla, escribe "no verificado" y explica por qué.
 
-## Commits (desde la 0.2, cuando ya existe `.gitignore`)
-- Un commit por subetapa, hecho al terminarla y antes de detenerte. Un ajuste posterior a una subetapa va en un commit aparte.
-- Condiciones previas: `python manage.py test` completo en verde y `python manage.py makemigrations --check` sin cambios pendientes.
-- Antes de commitear, revisa `git status`: no deben entrar `.env`, `db.sqlite3`, `media/` ni `.venv/`.
-- Mensaje en español con formato `tipo(ámbito): descripción` (por ejemplo, `feat(catalogo): lista paginada`).
-- Si algo quedó sin verificar, no commitees: indícalo en el resumen y espera instrucciones.
+## Commits (los hace el usuario)
+- **No ejecutes `git add`, `git commit` ni `git push`.** Solo puedes usar comandos de lectura como `git status` y `git diff`.
+- Al terminar cada subetapa, deja el trabajo **listo para commitear**: `python manage.py test` completo en verde y `python manage.py makemigrations --check` sin cambios pendientes.
+- Revisa `git status` y avisa si aparece `.env`, `db.sqlite3`, `media/` o `.venv/`: no deben commitearse.
+- En el resumen, propone el commit: lista de archivos y mensaje sugerido en español con formato `tipo(ámbito): descripción` (por ejemplo, `feat(catalogo): lista paginada`).
+- Un commit por subetapa; un ajuste posterior a una subetapa va en un commit aparte. Si un archivo mezcla cambios de dos subetapas (por ejemplo `admin.py`, `tests.py` o la bitácora), indica qué parte va en cada commit para que el usuario pueda separarlas.
+- Los commits empiezan con la 0.2, cuando ya existe `.gitignore`.
+- Si algo quedó sin verificar, dilo explícitamente para que el usuario no commitee todavía.
 
 ## Cierre de etapa
 Al terminar la última subetapa de una etapa, además del resumen entrega **"Cambios respecto a la etapa"**, tomado de la bitácora, con tres listas: correcciones (algo que la etapa decía mal o dejaba ambiguo), agregados (algo nuevo que no estaba) y descartes (algo que resultó innecesario). No edites `etapa-N.md`: el usuario lo actualiza con esa lista.

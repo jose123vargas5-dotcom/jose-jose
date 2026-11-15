@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Catálogo de gorras</title>
+</head>
+<body>
+  <main>
+    <h1>Catálogo de gorras</h1>
+    {% if gorras %}
+      <ul>
+        {% for gorra in gorras %}
+          <li>
+            {% if gorra.imagen_miniatura %}
+              <img src="{{ gorra.imagen_miniatura.url }}" alt="{{ gorra.nombre }}" loading="lazy">
+            {% endif %}
+            <h2>{{ gorra.nombre }}</h2>
+            <p>${{ gorra.precio|floatformat:0 }}</p>
+          </li>
+        {% endfor %}
+      </ul>
+      {% if is_paginated %}
+        <nav aria-label="Paginación">
+          {% if page_obj.has_previous %}
+            <a href="?page={{ page_obj.previous_page_number }}">Anterior</a>
+          {% endif %}
+          <span>Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}</span>
+          {% if page_obj.has_next %}
+            <a href="?page={{ page_obj.next_page_number }}">Siguiente</a>
+          {% endif %}
+        </nav>
+      {% endif %}
+    {% else %}
+      <p>Por ahora no hay gorras disponibles.</p>
+    {% endif %}
+  </main>
+</body>
+</html>

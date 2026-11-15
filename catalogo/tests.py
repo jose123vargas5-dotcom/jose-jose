@@ -381,11 +381,15 @@ class GorraAdminTests(TestCase):
             "form-MIN_NUM_FORMS": "0",
             "form-MAX_NUM_FORMS": "1000",
             "form-0-id": str(gorra.pk),
+            "form-0-nombre": "A2",
+            "form-0-precio": "2500",
             "_save": "Guardar",
         }
         self.client.post(reverse("admin:catalogo_gorra_changelist"), datos)
         gorra.refresh_from_db()
         self.assertFalse(gorra.activa)
+        self.assertEqual(gorra.nombre, "A2")
+        self.assertEqual(gorra.precio, Decimal("2500"))
 
     def test_mensajes_de_error_de_imagen(self) -> None:
         """Cada imagen inválida muestra un error en español dentro del formulario."""
@@ -407,3 +411,220 @@ class GorraAdminTests(TestCase):
                 errores = r.context["adminform"].form.errors.get("imagen")
                 self.assertTrue(errores)
                 self.assertFalse(Gorra.objects.exists())
+
+
+def crear_gorras(cantidad: int, activa: bool = True, prefijo: str = "g") -> None:
+    """Crea gorras sin imagen de una sola vez.
+
+    Args:
+        cantidad: Cuántas gorras crear.
+        activa: Si quedan activas.
+        prefijo: Prefijo del nombre y del slug.
+    """
+    Gorra.objects.bulk_create(
+        Gorra(
+            nombre=f"Gorra {prefijo}{i}",
+            slug=f"{prefijo}-{i}",
+            precio=Decimal("1000"),
+            activa=activa,
+        )
+        for i in range(cantidad)
+    )
+
+
+class CatalogoUrlsTests(TestCase):
+    """Pruebas de las URLs del catálogo."""
+
+    def test_lista_resuelve(self) -> None:
+        """`reverse("catalogo:lista")` resuelve a la raíz del sitio."""
+        self.assertEqual(reverse("catalogo:lista"), "/")
+
+
+class CatalogoListaTests(TestCase):
+    """Pruebas de la vista con paginación."""
+
+    def test_con_13_gorras_hay_dos_paginas(self) -> None:
+        """13 gorras activas dan 2 páginas: 12 y 1."""
+        crear_gorras(13)
+        r1 = self.client.get(reverse("catalogo:lista"))
+        r2 = self.client.get(reverse("catalogo:lista"), {"page": 2})
+        self.assertEqual(r1.context["page_obj"].paginator.num_pages, 2)
+        self.assertEqual(len(r1.context["gorras"]), 12)
+        self.assertEqual(len(r2.context["gorras"]), 1)
+
+    def test_solo_se_listan_gorras_activas(self) -> None:
+        """Las gorras desactivadas no aparecen."""
+        crear_gorras(2)
+        crear_gorras(3, activa=False, prefijo="x")
+        r = self.client.get(reverse("catalogo:lista"))
+        self.assertEqual(len(r.context["gorras"]), 2)
+        self.assertNotContains(r, "Gorra x0")
+
+    def test_orden_explicito_mas_nuevas_primero(self) -> None:
+        """El orden es por fecha descendente y, si empatan, por id descendente."""
+        crear_gorras(3)
+        r = self.client.get(reverse("catalogo:lista"))
+        ids = [g.id for g in r.context["gorras"]]
+        self.assertEqual(ids, sorted(ids, reverse=True))
+
+    def test_numero_de_consultas_es_constante(self) -> None:
+        """Las consultas no crecen con la cantidad de gorras."""
+        crear_gorras(1)
+        with self.assertNumQueries(2):
+            self.client.get(reverse("catalogo:lista"))
+        crear_gorras(12, prefijo="m")
+        with self.assertNumQueries(2):
+            self.client.get(reverse("catalogo:lista"))
+        crear_gorras(30, prefijo="z")
+        with self.assertNumQueries(2):
+            self.client.get(reverse("catalogo:lista"), {"page": 2})
+
+    def test_catalogo_vacio_responde_200(self) -> None:
+        """Sin gorras se muestra un mensaje amable, no un error."""
+        r = self.client.get(reverse("catalogo:lista"))
+        self.assertEqual(r.status_code, 200)
+        self.assertContains(r, "no hay gorras disponibles")
+
+
+class ErroresDeNavegacionTests(TestCase):
+    """Pruebas de páginas inexistentes y plantillas de error."""
+
+    def setUp(self) -> None:
+        """Crea gorras suficientes para tener 2 páginas."""
+        crear_gorras(13)
+
+    def test_page_invalida_responde_404_y_no_500(self) -> None:
+        """`?page=abc` y `?page=999` responden 404 propio, nunca 500."""
+        for valor in ("abc", "999", "0", "-1"):
+            with self.subTest(page=valor):
+                r = self.client.get(reverse("catalogo:lista"), {"page": valor})
+                self.assertEqual(r.status_code, 404)
+                self.assertContains(r, "No encontramos esa página", status_code=404)
+
+    def test_page_ultima_es_valida(self) -> None:
+        """`?page=last` y la última página numérica responden 200."""
+        for valor in ("last", "2"):
+            with self.subTest(page=valor):
+                r = self.client.get(reverse("catalogo:lista"), {"page": valor})
+                self.assertEqual(r.status_code, 200)
+
+    def test_404_y_500_no_muestran_detalles_tecnicos(self) -> None:
+        """Las plantillas de error no filtran trazas ni nombres internos."""
+        r404 = self.client.get("/no-existe/")
+        self.assertEqual(r404.status_code, 404)
+        self.client.raise_request_exception = False
+        with mock.patch(
+            "catalogo.views.GorraListView.get_queryset",
+            side_effect=RuntimeError("secreto-interno"),
+        ):
+            with self.assertLogs("django.request", level="ERROR"):
+                r500 = self.client.get(reverse("catalogo:lista"))
+        self.assertEqual(r500.status_code, 500)
+        self.assertContains(r500, "Algo salió mal", status_code=500)
+        for r in (r404, r500):
+            texto = r.content.decode()
+            for prohibido in ("Traceback", "secreto-interno", "RuntimeError", "Django"):
+                self.assertNotIn(prohibido, texto)
+
+
+class CargaMultipleTests(TestCase):
+    """Pruebas de la vista de carga múltiple del admin."""
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        """Usa una carpeta media temporal."""
+        super().setUpClass()
+        cls.media = tempfile.mkdtemp()
+        cls.override = override_settings(MEDIA_ROOT=cls.media)
+        cls.override.enable()
+
+    @classmethod
+    def tearDownClass(cls) -> None:
+        """Borra la carpeta media temporal."""
+        cls.override.disable()
+        shutil.rmtree(cls.media, ignore_errors=True)
+        super().tearDownClass()
+
+    def setUp(self) -> None:
+        """Inicia sesión como administrador."""
+        for p in Path(self.media).iterdir():
+            shutil.rmtree(p, ignore_errors=True)
+        self.url = reverse("admin:catalogo_gorra_carga_multiple")
+        usuario = get_user_model().objects.create_superuser("admin", "a@a.cl", "clave-segura-123")
+        self.client.force_login(usuario)
+
+    def _enviar(self, archivos: list[SimpleUploadedFile]):
+        """Envía archivos a la vista y ejecuta los callbacks de commit."""
+        with self.captureOnCommitCallbacks(execute=True):
+            return self.client.post(self.url, {"archivos": archivos}, follow=True)
+
+    def _archivos_en_media(self) -> list[Path]:
+        """Lista los archivos que hay en la carpeta media temporal."""
+        return [p for p in Path(self.media).rglob("*") if p.is_file()]
+
+    def _mensajes(self, respuesta) -> list[str]:
+        """Textos de los mensajes mostrados."""
+        return [str(m) for m in respuesta.context["messages"]]
+
+    def test_tres_validos_crean_tres_gorras_inactivas(self) -> None:
+        """Cada archivo válido crea una gorra inactiva con imagen y miniatura."""
+        r = self._enviar([
+            SimpleUploadedFile(f"gorra_{i}-azul.png", crear_imagen("PNG", (300, 200)))
+            for i in range(3)
+        ])
+        self.assertEqual(Gorra.objects.count(), 3)
+        for g in Gorra.objects.all():
+            self.assertFalse(g.activa)
+            self.assertEqual(g.precio, 0)
+            self.assertTrue(g.imagen and g.imagen_miniatura)
+        self.assertTrue(Gorra.objects.filter(nombre="gorra 0 azul").exists())
+        self.assertIn("activa__exact=0", r.redirect_chain[-1][0])
+        self.assertEqual(len(self._archivos_en_media()), 6)
+
+    def test_un_truncado_se_rechaza_sin_afectar_a_los_demas(self) -> None:
+        """Dos válidos y uno truncado: se cargan 2, se rechaza 1 y no hay error."""
+        roto = crear_imagen("JPEG", (400, 400))[:200]
+        r = self._enviar([
+            SimpleUploadedFile("a.png", crear_imagen("PNG")),
+            SimpleUploadedFile("roto.jpg", roto),
+            SimpleUploadedFile("b.png", crear_imagen("PNG")),
+        ])
+        self.assertEqual(r.status_code, 200)
+        self.assertEqual(Gorra.objects.count(), 2)
+        self.assertTrue(any(m.startswith("roto.jpg: no se cargó") for m in self._mensajes(r)))
+        self.assertEqual(len(self._archivos_en_media()), 4)
+
+    def test_mismo_nombre_da_slugs_distintos(self) -> None:
+        """Dos archivos con el mismo nombre generan slugs únicos."""
+        self._enviar([
+            SimpleUploadedFile("roja.png", crear_imagen("PNG")),
+            SimpleUploadedFile("roja.png", crear_imagen("PNG")),
+        ])
+        self.assertEqual(
+            sorted(Gorra.objects.values_list("slug", flat=True)), ["roja", "roja-2"]
+        )
+
+    def test_mas_de_diez_se_rechaza_completo(self) -> None:
+        """Más de 10 archivos no carga ninguno."""
+        self._enviar([SimpleUploadedFile(f"{i}.png", crear_imagen("PNG")) for i in range(11)])
+        self.assertEqual(Gorra.objects.count(), 0)
+
+    def test_usuario_sin_permiso_no_puede_usarla(self) -> None:
+        """Un staff sin permiso de agregar gorras recibe 403 y no crea nada."""
+        self.client.logout()
+        staff = get_user_model().objects.create_user("staff", "s@s.cl", "clave-segura-123", is_staff=True)
+        self.client.force_login(staff)
+        self.assertEqual(self.client.get(self.url).status_code, 403)
+        r = self.client.post(self.url, {"archivos": [SimpleUploadedFile("a.png", crear_imagen("PNG"))]})
+        self.assertEqual(r.status_code, 403)
+        self.assertEqual(Gorra.objects.count(), 0)
+
+    def test_nombre_y_precio_editables_en_la_lista(self) -> None:
+        """La lista del admin permite editar nombre, precio y activa."""
+        from django.contrib import admin as dj_admin
+        self.assertEqual(
+            dj_admin.site._registry[Gorra].list_editable, ("nombre", "precio", "activa")
+        )
+
+
+

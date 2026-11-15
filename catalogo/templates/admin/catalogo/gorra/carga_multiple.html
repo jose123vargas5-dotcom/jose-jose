@@ -1,0 +1,16 @@
+{% extends "admin/base_site.html" %}
+{% block breadcrumbs %}
+<div class="breadcrumbs">
+  <a href="{% url 'admin:index' %}">Inicio</a> &rsaquo;
+  <a href="{% url 'admin:catalogo_gorra_changelist' %}">Gorras</a> &rsaquo; Carga múltiple
+</div>
+{% endblock %}
+{% block content %}
+<form method="post" enctype="multipart/form-data">
+  {% csrf_token %}
+  <p>Elige hasta {{ maximo }} fotos (JPG, PNG o WEBP). Cada una crea una gorra <strong>inactiva</strong> con precio 0; luego puedes editar el nombre y el precio desde la lista.</p>
+  <p><input type="file" name="archivos" multiple required accept=".jpg,.jpeg,.png,.webp"></p>
+  <p><input type="submit" value="Cargar fotos" class="default"></p>
+</form>
+{% endblock %}
+

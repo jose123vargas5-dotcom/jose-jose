@@ -13,6 +13,14 @@ Escribe la dirección de tu sitio seguida de `/admin/`, por ejemplo `www.tusitio
 5. Deja marcada la casilla **Activa** si quieres que la gorra se vea en el catálogo.
 6. Haz clic en **Guardar**. Verás una vista previa de la foto.
 
+## Subir varias gorras a la vez (carga múltiple)
+1. En la lista de **Gorras**, haz clic en **Carga múltiple** (arriba a la derecha).
+2. Haz clic en **Elegir archivos** y selecciona hasta **10 fotos** de una vez (JPG, PNG o WEBP).
+3. Presiona **Cargar fotos**.
+4. Verás un resumen: para cada foto, si se cargó o por qué se rechazó. Una foto con problemas no impide cargar las demás, y de esa no queda nada guardado.
+5. Quedarás en la lista de gorras **inactivas**. Cada gorra nueva tiene precio 0 y como nombre el del archivo (sin la extensión, con espacios en vez de guiones). Corrige **nombre** y **precio** directamente en la lista, marca **Activa** y presiona **Guardar** al final.
+
+Si eliges más de 10 fotos no se carga ninguna: repite el envío con menos. Solo puede usarlo quien tenga permiso para agregar gorras.
 ## Editar una gorra
 Haz clic en su nombre en la lista, cambia lo que necesites (nombre, precio o foto) y presiona **Guardar**. Si cambias la foto, la anterior se borra sola.
 
@@ -44,3 +52,4 @@ Si el error persiste, avisa a quien mantiene el sitio.
 
 ## Respaldos
 Las fotos se guardan en la carpeta **`media/`** del sitio. Esa carpeta **debe incluirse en tus respaldos**, junto con la base de datos; si no, al restaurar se perderían las fotos.
+
