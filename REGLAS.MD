@@ -26,11 +26,11 @@ Entrégalo en el chat, con este formato y orden:
 **Honestidad del resumen:** nunca marques una casilla como cumplida si no ejecutaste su verificación. Si no pudiste verificarla, escribe "no verificado" y explica por qué.
 
 ## Commits (los hace el usuario)
-- **No ejecutes `git add`, `git commit` ni `git push`.** Solo puedes usar comandos de lectura como `git status` y `git diff`.
+- **No ejecutes `git add`, `git commit` ni `git push`, ni comandos que descarten o muevan cambios (`git reset`, `git checkout`, `git restore`, `git stash`, `git clean`).** Solo puedes usar comandos de lectura como `git status`, `git diff` y `git log`.
 - Al terminar cada subetapa, deja el trabajo **listo para commitear**: `python manage.py test` completo en verde y `python manage.py makemigrations --check` sin cambios pendientes.
 - Revisa `git status` y avisa si aparece `.env`, `db.sqlite3`, `media/` o `.venv/`: no deben commitearse.
 - En el resumen, propone el commit: lista de archivos y mensaje sugerido en español con formato `tipo(ámbito): descripción` (por ejemplo, `feat(catalogo): lista paginada`).
-- Un commit por subetapa; un ajuste posterior a una subetapa va en un commit aparte. Si un archivo mezcla cambios de dos subetapas (por ejemplo `admin.py`, `tests.py` o la bitácora), indica qué parte va en cada commit para que el usuario pueda separarlas.
+- El usuario commitea normalmente al terminar cada etapa, no cada subetapa. En el resumen sugiere igualmente el mensaje correspondiente a la subetapa. Si un archivo mezcla cambios de una subetapa y de un ajuste, indícalo.
 - Los commits empiezan con la 0.2, cuando ya existe `.gitignore`.
 - Si algo quedó sin verificar, dilo explícitamente para que el usuario no commitee todavía.
 
