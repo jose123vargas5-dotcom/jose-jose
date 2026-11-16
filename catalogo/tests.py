@@ -13,6 +13,7 @@ from django.contrib import admin as dj_admin
 from django.core.exceptions import ValidationError
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Permission
+from django.contrib.staticfiles import finders
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import TestCase, override_settings
 from django.urls import reverse
@@ -808,3 +809,36 @@ class AjusteAdminTests(TestCase):
         self.client.force_login(staff)
         self.assertEqual(self.client.get(reverse("admin:auth_group_add")).status_code, 403)
         self.assertEqual(self.client.get(reverse("admin:auth_user_add")).status_code, 403)
+
+
+class CatalogoEstaticosTests(TestCase):
+    """Pruebas de archivos estáticos y carga de Bootstrap y estilos propios."""
+
+    def test_archivos_estaticos_se_encuentran(self) -> None:
+        """`findstatic` encuentra la hoja de estilos y el marcador de posición."""
+        for ruta in ("catalogo/css/estilos.css", "catalogo/img/sin-imagen.webp"):
+            with self.subTest(ruta=ruta):
+                encontrado = finders.find(ruta)
+                self.assertIsNotNone(encontrado)
+                self.assertTrue(Path(encontrado).is_file())
+
+    def test_lista_carga_bootstrap_con_sri_y_estilos_despues(self) -> None:
+        """La lista carga Bootstrap 5.3.9 por CDN con SRI antes de `estilos.css`."""
+        respuesta = self.client.get(reverse("catalogo:lista"))
+        self.assertEqual(respuesta.status_code, 200)
+        html = respuesta.content.decode("utf-8")
+        bootstrap_url = (
+            "https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css"
+        )
+        sri = (
+            "sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX"
+        )
+        self.assertIn(bootstrap_url, html)
+        self.assertIn(f'integrity="{sri}"', html)
+        self.assertIn('crossorigin="anonymous"', html)
+        self.assertIn("catalogo/css/estilos.css", html)
+        self.assertLess(
+            html.index(bootstrap_url),
+            html.index("catalogo/css/estilos.css"),
+        )
+

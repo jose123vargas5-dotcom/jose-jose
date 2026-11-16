@@ -118,3 +118,10 @@
 - Decisiones: el texto de ayuda se pone desde el admin (sin migración); permisos filtrados con un mixin sobre GroupAdmin y UserAdmin; no se tocó la generación del slug porque no se genera al guardar (solo se autocompleta en el formulario con JavaScript).
 - Verificación: 12 pruebas nuevas (modelo 2, admin 10) y 1 ajustada; manage.py test: 49 pruebas OK; makemigrations --check sin cambios.
 - Pendientes o desviaciones: la prueba `test_precio_cero_y_sin_imagen_son_validos` pasó a ser con gorra inactiva (era activa por defecto). Slug sigue obligatorio; ayuda "Se completa solo..." sin aplicar. Al guardar un usuario o grupo, los permisos de otras apps que tuviera se pierden (el campo ya no los ofrece).
+
+## 4.1 — Archivos estáticos y estructura de estilos (2026-11-15)
+- Hecho: configurados `STATIC_URL` y `STATICFILES_DIRS` en `base.py` (sin `STATIC_ROOT`); creados `static/catalogo/css/estilos.css` y `static/catalogo/img/sin-imagen.webp`; cargado Bootstrap 5.3.9 por CDN con SRI verificado antes de `estilos.css` en `lista.html`; entrada en `docs/ARQUITECTURA.md` y 2 pruebas.
+- Archivos: config/settings/base.py, static/catalogo/css/estilos.css, static/catalogo/img/sin-imagen.webp, catalogo/templates/catalogo/lista.html, catalogo/tests.py, docs/ARQUITECTURA.md, docs/BITACORA.md, ETAPA-ACTUAL.md
+- Decisiones: Bootstrap 5.3.9 desde jsDelivr con hash SHA-384 calculado del CDN y confirmado en getbootstrap.com; marcador WebP 400x400 px; enlace cargado en `lista.html` hasta crear `base.html` en la 4.2.
+- Verificación: `findstatic` encuentra `estilos.css` y `sin-imagen.webp`; `manage.py test`: 51 pruebas OK; `makemigrations --check` sin cambios; `manage.py check` sin errores.
+- Pendientes o desviaciones: `.venv` no estaba activo en el shell, se usó `.venv\Scripts\python`.

@@ -24,3 +24,7 @@
 ## Permisos de otras apps ocultos en Usuarios y Grupos
 - Decisión: en el admin de Grupos y de Usuarios, los campos de permisos solo ofrecen los de la app `catalogo`; los superusuarios siguen gestionando ambos.
 - Motivo: se ocultan los permisos de otras apps (auth, sessions, admin...) para evitar que se asignen por error; con ellos, un usuario del catálogo podría crear usuarios o cambiar permisos.
+
+## Bootstrap 5 por CDN con versión fija y SRI
+- Decisión: Bootstrap 5.3.9 se carga desde jsDelivr con versión fija, atributo `integrity` (SHA-384) y `crossorigin="anonymous"`, sin descargarlo ni mezclarlo con otra fuente, antes de `estilos.css`.
+- Motivo: ahorra mantener y servir archivos de terceros desde el proyecto; fijar la versión evita roturas inesperadas, SRI garantiza que el navegador rechace archivos alterados y cargar primero Bootstrap permite sobrescribir sus estilos desde `estilos.css`.
