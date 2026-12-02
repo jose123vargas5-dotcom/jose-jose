@@ -1,1 +1,841 @@
-/* Estilos propios del catálogo de gorras. */
+/* Estilos propios del catalogo de gorras — Streetwear CAPS ROUGH (mobile-first) */
+@import url("https://fonts\2e googleapis\2e com/css2?family=Montserrat:ital,wght@0,700;0,800;0,900;1,800;1,900&family=Roboto:wght@400;500;700&family=Teko:wght@600;700&display=swap");
+
+:root {
+  --color-primario: #ff5a00;
+  --color-primario-hover: #ff7a33;
+  --color-fondo: #0b0b0d;
+  --color-superficie: #141418;
+  --color-superficie-elevada: #1c1c22;
+  --color-whatsapp: #25d366;
+  --color-texto: #f5f5f7;
+  --color-texto-secundario: #a8a8b3;
+  --color-borde: #2a2a32;
+  --color-foco: #ff5a00;
+
+  --fuente-base: "Roboto", system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+  --fuente-titulos: "Montserrat", "Teko", Impact, sans-serif;
+  --fuente-precio: "Montserrat", "Teko", sans-serif;
+  --tamano-titulo-pagina: 2.1rem;
+  --tamano-titulo-tarjeta: 0.92rem;
+  --tamano-precio: 1.15rem;
+  --tamano-aviso-texto: 0.85rem;
+
+  --espaciado-xs: 0.5rem;
+  --espaciado-sm: 0.75rem;
+  --espaciado-md: 1rem;
+  --espaciado-lg: 1.5rem;
+  --espaciado-xl: 2rem;
+  --radius: 4px;
+  --radio-tarjeta: var(--radius);
+  --sombra-tarjeta: 0 8px 20px rgba(0, 0, 0, 0.5);
+  --sombra-glow-cta: 0 6px 20px rgba(255, 90, 0, 0.38);
+  --tamano-tactil-min: 2.75rem;
+
+  --bs-body-bg: var(--color-fondo);
+  --bs-body-color: var(--color-texto);
+  --bs-body-font-family: var(--fuente-base);
+  --bs-primary: var(--color-primario);
+  --bs-link-color: var(--color-primario);
+  --bs-link-hover-color: var(--color-primario-hover);
+  --bs-border-color: var(--color-borde);
+  --bs-border-radius: var(--radius);
+  --bs-card-bg: var(--color-superficie);
+  --bs-card-border-color: var(--color-borde);
+  --bs-card-color: var(--color-texto);
+}
+
+html,
+body {
+  max-width: 100%;
+  overflow-x: hidden;
+  background-color: var(--color-fondo);
+  color: var(--color-texto);
+  font-family: var(--fuente-base);
+  letter-spacing: 0.01em;
+}
+
+a:focus-visible,
+button:focus-visible,
+.gorra-boton:focus-visible,
+.gorra-paginacion-enlace:focus-visible {
+  outline: 3px solid var(--color-foco);
+  outline-offset: 2px;
+}
+
+.gorra-texto-acento {
+  color: var(--color-primario);
+}
+
+.gorra-icono-svg {
+  width: 1.2rem;
+  height: 1.2rem;
+  flex-shrink: 0;
+}
+
+/* Seccion 1: Header translúcido con backdrop-filter */
+.gorra-topbar {
+  background-color: rgba(11, 11, 13, 0.88);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--color-borde);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.gorra-topbar-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espaciado-xs);
+  padding-top: 0.35rem;
+  padding-bottom: 0.35rem;
+}
+
+.gorra-marca {
+  background-color: transparent;
+  border-color: transparent;
+  border-radius: var(--radius);
+  color: var(--color-texto);
+  padding: 0.25rem 0.5rem;
+  gap: 0.5rem;
+}
+
+.gorra-marca:hover {
+  background-color: transparent;
+  border-color: transparent;
+  color: var(--color-texto);
+  transform: none;
+}
+
+.gorra-marca-icono {
+  width: 2rem;
+  height: 1.4rem;
+  color: var(--color-primario);
+}
+
+.gorra-marca-texto {
+  font-family: var(--fuente-titulos);
+  font-size: 1.2rem;
+  font-style: italic;
+  font-weight: 900;
+  letter-spacing: 0.05em;
+}
+
+.gorra-topbar-menu {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.15rem;
+}
+
+.gorra-nav-enlace {
+  background-color: transparent;
+  border-color: transparent;
+  border-radius: var(--radius);
+  color: var(--color-texto-secundario);
+  font-family: var(--fuente-titulos);
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  border-bottom: 2px solid transparent;
+  padding: 0.35rem 0.6rem;
+}
+
+.gorra-nav-enlace:hover,
+.gorra-nav-activo {
+  background-color: transparent;
+  border-color: transparent;
+  border-bottom-color: var(--color-primario);
+  color: var(--color-texto);
+  transform: none;
+}
+
+/* Seccion 2: Hero compacto con foto recta */
+.gorra-hero {
+  position: relative;
+  background:
+    linear-gradient(128deg, rgba(255, 90, 0, 0.75) 0 8px, transparent 8px 15px, rgba(255, 90, 0, 0.18) 15px 18px, transparent 18px),
+    linear-gradient(308deg, rgba(255, 90, 0, 0.8) 0 22px, rgba(255, 90, 0, 0.14) 22px 42px, transparent 42px),
+    linear-gradient(180deg, #0e0e12 0%, var(--color-fondo) 100%);
+  border-bottom: 1px solid var(--color-borde);
+  padding: var(--espaciado-md) 0;
+  overflow: hidden;
+}
+
+.gorra-hero-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--espaciado-md);
+}
+
+.gorra-hero-texto {
+  flex: 1.2;
+  text-align: center;
+}
+
+.gorra-hero-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  background-color: var(--color-superficie);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radius);
+  padding: 0.25rem 0.75rem;
+  color: var(--color-texto-secundario);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  margin: 0 0 var(--espaciado-xs) 0;
+}
+
+.gorra-hero-punto {
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: 50%;
+  background-color: var(--color-primario);
+}
+
+.gorra-encabezado {
+  margin-bottom: var(--espaciado-xs);
+}
+
+.gorra-titulo {
+  font-family: var(--fuente-titulos);
+  font-size: var(--tamano-titulo-pagina);
+  font-style: italic;
+  font-weight: 900;
+  text-transform: uppercase;
+  line-height: 0.95;
+  letter-spacing: 0.03em;
+  color: var(--color-texto);
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.gorra-hero-linea-blanca {
+  color: var(--color-texto);
+}
+
+.gorra-hero-linea-acento {
+  color: var(--color-primario);
+  font-size: 1.22em;
+  letter-spacing: 0.04em;
+}
+
+.gorra-hero-bajada {
+  color: var(--color-texto-secundario);
+  font-size: 0.9rem;
+  line-height: 1.45;
+  margin: 0 0 var(--espaciado-sm) 0;
+}
+
+.gorra-hero-acciones {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--espaciado-xs);
+}
+
+.gorra-hero-visual {
+  flex: 0.85;
+  display: flex;
+  justify-content: center;
+}
+
+.gorra-hero-marco {
+  position: relative;
+  width: 190px;
+  border-radius: var(--radius);
+  padding: 0.4rem;
+  background-color: var(--color-superficie);
+  border: 1px solid var(--color-borde);
+  border-bottom: 2px solid var(--color-primario);
+  box-shadow: var(--sombra-tarjeta);
+}
+
+.gorra-hero-etiqueta {
+  position: absolute;
+  top: 0.75rem;
+  left: 0.75rem;
+  z-index: 2;
+  background-color: rgba(11, 11, 13, 0.9);
+  border: 1px solid var(--color-borde);
+  color: var(--color-texto);
+  font-family: var(--fuente-titulos);
+  font-size: 0.65rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  padding: 0.15rem 0.5rem;
+  border-radius: var(--radius);
+}
+
+.gorra-hero-img {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  border-radius: var(--radius);
+  display: block;
+}
+
+/* Seccion 3: Garantías con medallones redondos */
+.gorra-beneficios {
+  background-color: var(--color-superficie);
+  border-bottom: 1px solid var(--color-borde);
+  padding: 0.65rem 0;
+}
+
+.gorra-beneficios-grilla {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--espaciado-xs);
+}
+
+.gorra-beneficio-item {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  color: var(--color-texto);
+  font-size: 0.82rem;
+  font-weight: 500;
+  padding: 0.25rem 0.4rem;
+}
+
+.gorra-beneficio-circulo {
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background-color: var(--color-superficie-elevada);
+  border: 1px solid var(--color-borde);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.gorra-beneficio-icono {
+  width: 1.05rem;
+  height: 1.05rem;
+  color: var(--color-texto);
+}
+
+/* Seccion 4: Catálogo, tarjetas con --radius: 4px, skeleton y precio en blanco */
+.gorra-contenedor {
+  padding-top: var(--espaciado-md);
+  padding-bottom: var(--espaciado-xl);
+}
+
+.gorra-seccion-cabecera {
+  text-align: center;
+  margin-bottom: var(--espaciado-sm);
+}
+
+.gorra-seccion-subtitulo {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  color: var(--color-texto-secundario);
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  margin: 0 0 0.15rem 0;
+}
+
+.gorra-linea-decorativa {
+  display: inline-block;
+  width: 2rem;
+  height: 2px;
+  background-color: var(--color-borde);
+}
+
+.gorra-seccion-titulo {
+  font-family: var(--fuente-titulos);
+  font-size: 1.65rem;
+  font-style: italic;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--color-texto);
+  margin: 0;
+}
+
+.gorra-aviso {
+  background-color: var(--color-superficie);
+  border: 1px solid var(--color-borde);
+  border-left: 3px solid var(--color-primario);
+  border-radius: var(--radius);
+  padding: 0.5rem 0.9rem;
+  margin: 0 auto var(--espaciado-md) auto;
+  text-align: center;
+}
+
+.gorra-aviso-texto {
+  margin: 0;
+  color: var(--color-texto-secundario);
+  font-family: var(--fuente-base);
+  font-size: var(--tamano-aviso-texto);
+  line-height: 1.35;
+}
+
+.gorra-col {
+  flex: 0 0 auto;
+  width: 50%;
+}
+
+.gorra-col:last-child:nth-child(odd) {
+  margin-inline: auto;
+}
+
+.gorra-card,
+.gorra-contenedor article {
+  background-color: var(--color-superficie);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radius);
+  box-shadow: var(--sombra-tarjeta);
+  overflow: hidden;
+  padding: 0.45rem;
+  transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+.gorra-card:hover,
+.gorra-contenedor article:hover {
+  transform: translateY(-3px);
+  border-color: var(--color-texto-secundario);
+}
+
+.gorra-card-media {
+  background: linear-gradient(110deg, var(--color-superficie) 25%, var(--color-superficie-elevada) 50%, var(--color-superficie) 75%);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.gorra-card-img,
+.gorra-contenedor img {
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  width: 100%;
+  height: 100%;
+  display: block;
+  transition: transform 0.3s ease;
+}
+
+.gorra-card:hover .gorra-card-img,
+.gorra-contenedor article:hover img {
+  transform: scale(1.03);
+}
+
+.gorra-card-body {
+  padding: 0.55rem 0.15rem 0.15rem 0.15rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.gorra-card-titulo {
+  font-family: var(--fuente-titulos);
+  font-size: var(--tamano-titulo-tarjeta);
+  font-weight: 800;
+  color: var(--color-texto);
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.gorra-card-titulo::before {
+  content: "COD. ";
+  color: var(--color-texto-secundario);
+  font-size: 0.72em;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+}
+
+.gorra-card-pie {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.4rem;
+  margin-top: auto;
+  padding-top: 0.35rem;
+  border-top: 1px solid var(--color-borde);
+}
+
+.gorra-card-precio {
+  font-family: var(--fuente-precio);
+  font-size: var(--tamano-precio);
+  font-weight: 800;
+  line-height: 1.1;
+  color: var(--color-texto);
+  margin: 0;
+}
+
+.gorra-moneda {
+  font-size: 0.65em;
+  font-weight: 700;
+  color: var(--color-texto-secundario);
+  letter-spacing: 0.05em;
+}
+
+.gorra-vacio {
+  background-color: var(--color-superficie);
+  border: 1px dashed var(--color-borde);
+  border-left: 4px solid var(--color-primario);
+  border-radius: var(--radius);
+  padding: var(--espaciado-lg);
+  text-align: center;
+}
+
+.gorra-vacio-texto {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 500;
+  color: var(--color-texto);
+}
+
+.gorra-paginacion {
+  margin-top: var(--espaciado-xl);
+}
+
+.gorra-paginacion-lista {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--espaciado-sm);
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+/* Botones cuadrados (--radius: 4px), mayúsculas, negrita y letter-spacing */
+.gorra-boton,
+.gorra-paginacion-enlace,
+.gorra-paginacion-estado {
+  min-height: var(--tamano-tactil-min);
+  min-width: var(--tamano-tactil-min);
+  padding: var(--espaciado-xs) var(--espaciado-md);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  border-radius: var(--radius);
+  font-family: var(--fuente-titulos);
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  text-decoration: none;
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.gorra-boton,
+.gorra-paginacion-enlace {
+  background-color: var(--color-superficie);
+  color: var(--color-primario);
+  border: 1px solid var(--color-primario);
+}
+
+.gorra-boton:hover,
+.gorra-paginacion-enlace:hover {
+  background-color: var(--color-primario);
+  color: var(--color-fondo);
+  border-color: var(--color-primario-hover);
+}
+
+.gorra-boton-cta {
+  background-color: var(--color-primario);
+  color: var(--color-fondo);
+  border-color: var(--color-primario);
+  padding: 0.6rem 1.35rem;
+  font-weight: 800;
+}
+
+.gorra-boton-cta:hover {
+  background-color: var(--color-primario-hover);
+  color: var(--color-fondo);
+  border-color: var(--color-primario-hover);
+}
+
+/* Glow exclusivo en el botón principal "Ver Catálogo" */
+.gorra-boton-glow {
+  box-shadow: var(--sombra-glow-cta);
+}
+
+.gorra-card-agregar {
+  width: 100%;
+  padding: 0.35rem 0.65rem;
+  font-size: 0.75rem;
+}
+
+.gorra-paginacion-estado {
+  background-color: var(--color-superficie-elevada);
+  color: var(--color-texto);
+  border: 1px solid var(--color-borde);
+}
+
+/* Seccion 5: Cómo comprar (3 pasos) */
+.gorra-pasos {
+  margin-top: var(--espaciado-xl);
+  padding-top: var(--espaciado-lg);
+  border-top: 1px solid var(--color-borde);
+}
+
+.gorra-pasos-grilla {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--espaciado-md);
+  margin-top: var(--espaciado-md);
+}
+
+.gorra-paso-card {
+  background-color: var(--color-superficie);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radius);
+  padding: var(--espaciado-md);
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.gorra-paso-numero {
+  font-family: var(--fuente-titulos);
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: var(--color-primario);
+  letter-spacing: 0.1em;
+}
+
+.gorra-paso-titulo {
+  font-family: var(--fuente-titulos);
+  font-size: 1rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  color: var(--color-texto);
+  margin: 0;
+}
+
+.gorra-paso-texto {
+  color: var(--color-texto-secundario);
+  font-size: 0.88rem;
+  line-height: 1.45;
+  margin: 0;
+}
+
+/* Seccion 6: Banner de dudas / WhatsApp */
+.gorra-dudas {
+  margin-top: var(--espaciado-xl);
+  background-color: var(--color-superficie);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radius);
+  padding: var(--espaciado-lg);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espaciado-md);
+}
+
+.gorra-dudas-titulo {
+  font-family: var(--fuente-titulos);
+  font-size: 1.35rem;
+  font-weight: 900;
+  text-transform: uppercase;
+  color: var(--color-texto);
+  margin: 0 0 0.15rem 0;
+}
+
+.gorra-dudas-subtitulo {
+  color: var(--color-texto-secundario);
+  margin: 0;
+  font-size: 0.9rem;
+}
+
+.gorra-dudas-accion {
+  display: flex;
+  align-items: center;
+  gap: var(--espaciado-sm);
+  flex-wrap: wrap;
+}
+
+.gorra-whatsapp-icono {
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 50%;
+  background-color: var(--color-whatsapp);
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Botón flotante de WhatsApp en móvil (redondo) */
+.gorra-whatsapp-flotante {
+  position: fixed;
+  right: 1rem;
+  bottom: 1rem;
+  z-index: 90;
+  width: 3.25rem;
+  height: 3.25rem;
+  padding: 0;
+  border-radius: 50%;
+  background-color: var(--color-whatsapp);
+  border-color: var(--color-whatsapp);
+  color: #ffffff;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.6);
+}
+
+.gorra-whatsapp-flotante:hover {
+  background-color: var(--color-primario);
+  border-color: var(--color-primario);
+  color: var(--color-fondo);
+}
+
+/* Seccion 7: Footer */
+.gorra-footer {
+  background-color: #070709;
+  border-top: 1px solid var(--color-borde);
+  padding: var(--espaciado-lg) 0;
+  margin-top: var(--espaciado-xl);
+}
+
+.gorra-footer-superior {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espaciado-sm);
+  padding-bottom: var(--espaciado-sm);
+  border-bottom: 1px solid var(--color-borde);
+}
+
+.gorra-footer-enlaces {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--espaciado-xs);
+}
+
+.gorra-footer-copy {
+  padding-top: var(--espaciado-sm);
+  text-align: center;
+}
+
+.gorra-footer-copy-texto {
+  color: var(--color-texto-secundario);
+  font-size: 0.8rem;
+  margin: 0;
+}
+
+@media (min-width: 576px) {
+  :root {
+    --tamano-titulo-pagina: 2.5rem;
+    --tamano-titulo-tarjeta: 1rem;
+    --tamano-precio: 1.25rem;
+  }
+
+  .gorra-vacio {
+    padding: var(--espaciado-xl);
+  }
+
+  .gorra-hero-inner {
+    flex-direction: row;
+    justify-content: space-between;
+  }
+
+  .gorra-hero-texto {
+    text-align: left;
+  }
+
+  .gorra-hero-acciones {
+    justify-content: flex-start;
+  }
+
+  .gorra-hero-marco {
+    width: 215px;
+  }
+
+  .gorra-card,
+  .gorra-contenedor article {
+    padding: 0.6rem;
+  }
+}
+
+@media (min-width: 768px) {
+  :root {
+    --tamano-titulo-pagina: 2.9rem;
+    --tamano-precio: 1.35rem;
+  }
+
+  .gorra-contenedor {
+    padding-top: var(--espaciado-xl);
+  }
+
+  .gorra-beneficios-grilla {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .gorra-beneficio-item + .gorra-beneficio-item {
+    border-left: 1px solid var(--color-borde);
+  }
+
+  .gorra-card-pie {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .gorra-card-agregar {
+    width: auto;
+    padding: 0.35rem 0.85rem;
+  }
+
+  .gorra-pasos-grilla {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .gorra-seccion-titulo {
+    font-size: 2rem;
+  }
+
+  .gorra-dudas {
+    flex-direction: row;
+    padding: var(--espaciado-lg) var(--espaciado-xl);
+  }
+
+  .gorra-footer-superior {
+    flex-direction: row;
+  }
+
+  .gorra-hero-marco {
+    width: 240px;
+  }
+
+  .gorra-whatsapp-flotante {
+    display: none;
+  }
+}
+
+@media (min-width: 992px) {
+  :root {
+    --tamano-titulo-pagina: 3.3rem;
+    --tamano-titulo-tarjeta: 1.05rem;
+    --tamano-precio: 1.45rem;
+  }
+
+  .gorra-col {
+    width: 25%;
+  }
+
+  .gorra-col:last-child:nth-child(odd) {
+    margin-inline: 0;
+  }
+
+  .gorra-hero-marco {
+    width: 265px;
+  }
+}

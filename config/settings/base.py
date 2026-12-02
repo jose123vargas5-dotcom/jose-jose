@@ -15,6 +15,7 @@ https://docs.djangoproject.com/en/6.1/ref/settings/
 from pathlib import Path
 
 import environ
+from django.contrib.messages import constants as messages_constants
 from django.core.exceptions import ImproperlyConfigured
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
@@ -118,6 +119,7 @@ AUTH_PASSWORD_VALIDATORS = [
 # https://docs.djangoproject.com/en/6.1/topics/i18n/
 
 LANGUAGE_CODE = 'es-cl'
+FORMAT_MODULE_PATH = ['config.formats']
 
 TIME_ZONE = 'America/Santiago'
 
@@ -185,3 +187,6 @@ IMAGEN_LADO_MAXIMO_PX = 8000
 
 # Carga múltiple del admin: máximo de archivos por envío (ver docs/ARQUITECTURA.md)
 CARGA_MULTIPLE_MAX_ARCHIVOS = 10
+
+# Mensajes: Django usa "error" y Bootstrap espera "danger".
+MESSAGE_TAGS = {messages_constants.ERROR: 'danger'}

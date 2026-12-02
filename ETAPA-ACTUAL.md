@@ -1,42 +1,25 @@
-# Etapa 4 — Plantilla y estilos
-(Reglas generales en `REGLAS.md`.)
+## 4.4 (ajuste 3) Revertir carrusel y rehacerlo en formato compacto
 
-## 4.1 Archivos estáticos y estructura de estilos
-- Configurar `STATIC_URL` y `STATICFILES_DIRS` en `base.py` (`STATIC_ROOT` queda para la 6.2).
-- Estructura: `static/catalogo/css/estilos.css` y `static/catalogo/img/` (marcador de posición para gorras sin imagen).
-- Bootstrap 5 se carga desde CDN con **versión fija** y atributo `integrity` (SRI) con `crossorigin="anonymous"`. No se descarga ni se mezcla con otra fuente.
-- Orden de carga: primero Bootstrap, después `estilos.css`.
-- Registrar en `docs/ARQUITECTURA.md` por qué Bootstrap por CDN con SRI.
-- [x] `python manage.py findstatic catalogo/css/estilos.css` encuentra el archivo
-- [x] La entrada de ARQUITECTURA existe
+### Parte A. Revertir (volver al estado previo al carrusel)
+- No usar git reset, checkout, restore, stash ni clean: deshacer a mano solo lo agregado en los ajustes `4.4 (ajuste)` y `4.4 (ajuste 2)`.
+- `lista.html`: quitar el aviso, el carrusel de Bootstrap y la tira de tarjetas. Debe quedar como antes de esos ajustes (título + grilla).
+- `views.py`: quitar `destacadas` de `get_context_data` y volver el `.only()` a `"id", "nombre", "slug", "precio", "imagen_miniatura"`.
+- `base.html`: quitar `bootstrap.bundle.min.js` si se agregó, y cualquier `<script>` de carrusel. Dejar los `<link>` como estaban.
+- `estilos.css`: quitar las reglas `.gorra-aviso*`, `.gorra-carrusel*`, `.gorra-tira*` y `.gorra-destacadas*`.
+- Eliminar `static/catalogo/js/carrusel.js` si existe, y las pruebas añadidas para esos ajustes.
+- `ARQUITECTURA.md` y `BITACORA.md`: quitar lo que ya no aplica y dejar una línea `4.4 (ajuste 3): carrusel revertido`.
+- Verificar: `manage.py test` en verde, `makemigrations --check`, `check`, y que `grep -rn "gorra-carrusel\|gorra-tira\|bootstrap.bundle" templates catalogo static` no devuelva resultados.
 
-## 4.2 Plantilla base
-- Ubicación: `base.html`, `404.html` y `500.html` en `templates/` (ya está en `TEMPLATES["DIRS"]` desde la 3.3). Las plantillas de la app, en `catalogo/templates/catalogo/`.
-- La `lista.html` actual es mínima y sin estilos: esta etapa la reestiliza sobre `base.html`.
-- `base.html` con `{% load static %}`, `<meta name="viewport">`, bloques `title`, `content` y `extra_head`, y zona de mensajes de Django (alertas Bootstrap con `role="alert"`).
-- Todas las plantillas extienden `base.html`, salvo `500.html`, que debe ser **autocontenida** (no depende de nada que pueda fallar).
-- `404.html` y `500.html` usan los mismos estilos que el resto del sitio.
-- [ ] Un mensaje de Django se ve como alerta Bootstrap
-- [ ] `500.html` se renderiza sin extender otra plantilla
-
-## 4.3 CSS propio
-- Todo estilo propio vive en `estilos.css`. Sin estilos inline, sin `<style>` en plantillas y sin `!important` (salvo caso justificado con comentario).
-- Colores, tipografía y espaciados como variables CSS en `:root` (por ejemplo `--color-primario`). Para cambiar la apariencia de Bootstrap, sobrescribir sus variables CSS en lugar de pelear con sus clases.
-- Mobile-first: los estilos base son para celular y se amplían con `@media (min-width: ...)`, usando los mismos puntos de quiebre de Bootstrap.
-- Clases propias con prefijo `gorra-` (por ejemplo `gorra-card`) para distinguirlas de las de Bootstrap.
-- [ ] `grep -rn 'style="' --include=*.html templates catalogo/templates` no devuelve resultados (revisa ambas carpetas)
-- [ ] `estilos.css` no contiene `!important` sin comentario
-
-## 4.4 Grilla de tarjetas
-- Grilla responsiva con utilidades de Bootstrap (`row row-cols-1 row-cols-sm-2 row-cols-lg-3 row-cols-xl-4 g-3`).
-- La tarjeta usa `imagen_miniatura`. Imagen con proporción fija (`ratio` o `aspect-ratio` con `object-fit: cover`) para que la página no "salte" al cargar, `img-fluid`, `loading="lazy"` y `alt` igual al nombre de la gorra.
-- Si no hay imagen, se usa el marcador de posición.
-- [ ] Una gorra sin imagen no rompe la tarjeta
-- [ ] A 375 px de ancho no hay scroll horizontal
-
-## 4.5 Paginación, estado vacío y accesibilidad
-- Controles de paginación (anterior, siguiente, página actual) con `aria-label`.
-- Sin gorras activas: mensaje amable en lugar de una grilla vacía.
-- Accesibilidad mínima: contraste suficiente de texto, foco visible en enlaces y botones, y botones con tamaño táctil de al menos 44 px.
-- [ ] El estado vacío se muestra con 0 gorras
-- [ ] Todos los botones y enlaces son operables con teclado y se ve el foco
+### Parte B. Carrusel compacto (miniaturas pequeñas, no tarjetas grandes)
+- Es una tira horizontal de **miniaturas pequeñas**, de unos 200-240 px de alto en total. No debe parecerse a la grilla ni acercarse a su tamaño.
+- Vista: en `get_context_data`, solo si `page_obj.number == 1`, `destacadas` = las primeras 8 gorras de `page_obj.object_list` que tengan imagen. Usa `imagen_miniatura` y no agrega consultas (el total sigue en 2).
+- `lista.html`: bajo el título, un aviso compacto `.gorra-aviso` (`role="note"`, una o dos líneas, borde naranjo a la izquierda, con el texto de la captura de pantalla) y, debajo, la sección `.gorra-destacadas` con título pequeño "Nuevos ingresos", botones anterior/siguiente (`<button type="button">` con `aria-label`) y un contenedor `.gorra-tira` (`role="region"`, `aria-label`, `tabindex="0"`). Cada `.gorra-tira-item` lleva imagen cuadrada (`loading="lazy"`, `alt` = nombre), nombre y precio `$12.990` en letra chica. Solo si hay `destacadas`.
+- `estilos.css` (prefijo `gorra-`, variables de `:root`, mobile-first, sin `!important` ni estilos inline):
+  - `.gorra-tira`: `display: flex; gap: 0.75rem; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: thin`.
+  - `.gorra-tira-item`: **ancho fijo**, `flex: 0 0 auto; scroll-snap-align: start`. Base 130px, desde 576px 150px, desde 992px 170px. Nunca porcentajes del contenedor.
+  - Imagen: `aspect-ratio: 1 / 1; object-fit: cover; width: 100%`.
+  - Nombre y precio en `0.85rem`, una línea con elipsis.
+  - Botones anterior/siguiente de >= 44 px, con foco visible; ocultos en celular (se desliza con el dedo) y visibles desde 768px.
+- Script `static/catalogo/js/carrusel.js` (sin dependencias, sin `onclick` en el HTML): los botones hacen `scrollBy` de aprox. 3 ítems con `behavior: "smooth"`, o `"auto"` si hay `prefers-reduced-motion`. Cargarlo con `{% static %}` y `defer`. Sin Bootstrap JS.
+- Pruebas: página 1 muestra aviso y tira con hasta 8 ítems; página 2 y estado vacío no la muestran; gorra sin imagen no rompe; `assertNumQueries(2)`; suite en verde, `makemigrations --check` limpio, cero `!important`.
+- Detenerse y esperar autorización.

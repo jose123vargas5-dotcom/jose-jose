@@ -1,5 +1,6 @@
 """Pruebas de la app `catalogo`."""
 
+import re
 import shutil
 import tempfile
 from pathlib import Path
@@ -10,12 +11,15 @@ from io import BytesIO
 from django.apps import apps
 from django.conf import settings
 from django.contrib import admin as dj_admin
+from django.contrib import messages
 from django.core.exceptions import ValidationError
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Permission
+from django.contrib.messages.storage.fallback import FallbackStorage
 from django.contrib.staticfiles import finders
 from django.core.files.uploadedfile import SimpleUploadedFile
-from django.test import TestCase, override_settings
+from django.template.loader import render_to_string
+from django.test import RequestFactory, TestCase, override_settings
 from django.urls import reverse
 from PIL import Image
 
@@ -822,11 +826,9 @@ class CatalogoEstaticosTests(TestCase):
                 self.assertIsNotNone(encontrado)
                 self.assertTrue(Path(encontrado).is_file())
 
-    def test_lista_carga_bootstrap_con_sri_y_estilos_despues(self) -> None:
-        """La lista carga Bootstrap 5.3.9 por CDN con SRI antes de `estilos.css`."""
-        respuesta = self.client.get(reverse("catalogo:lista"))
-        self.assertEqual(respuesta.status_code, 200)
-        html = respuesta.content.decode("utf-8")
+    def test_base_carga_bootstrap_con_sri_y_estilos_despues(self) -> None:
+        """`base.html` carga Bootstrap 5.3.9 por CDN con SRI antes de `estilos.css`."""
+        html = render_to_string("base.html")
         bootstrap_url = (
             "https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css"
         )
@@ -841,4 +843,385 @@ class CatalogoEstaticosTests(TestCase):
             html.index(bootstrap_url),
             html.index("catalogo/css/estilos.css"),
         )
+
+
+class PlantillaBaseTests(TestCase):
+    """Pruebas de la plantilla base, mensajes Bootstrap y 404/500."""
+
+    def test_base_incluye_viewport_y_bloques(self) -> None:
+        """`base.html` define viewport y los bloques `title`, `extra_head` y `content`."""
+        fuente = (settings.BASE_DIR / "templates" / "base.html").read_text(encoding="utf-8")
+        self.assertIn('name="viewport"', fuente)
+        for etiqueta in ("{% load static %}", "{% block title %}", "{% block extra_head %}", "{% block content %}"):
+            self.assertIn(etiqueta, fuente)
+
+    def test_mensajes_exito_y_error_se_ven_como_alertas_bootstrap(self) -> None:
+        """Mensajes de éxito y error se muestran como `alert-success` y `alert-danger` con `role="alert"`."""
+        request = RequestFactory().get(reverse("catalogo:lista"))
+        request.session = {}
+        request._messages = FallbackStorage(request)
+        messages.success(request, "Operación exitosa.")
+        messages.error(request, "Ocurrió un error.")
+
+        html = render_to_string("base.html", request=request)
+        self.assertIn('<div class="alert alert-success" role="alert">Operación exitosa.</div>', html)
+        self.assertIn('<div class="alert alert-danger" role="alert">Ocurrió un error.</div>', html)
+
+    def test_links_aparecen_solo_en_base_y_500(self) -> None:
+        """Los `<link>` de Bootstrap y `estilos.css` están únicamente en `base.html` y `500.html`."""
+        carpetas = (
+            settings.BASE_DIR / "templates",
+            settings.BASE_DIR / "catalogo" / "templates",
+        )
+        con_links: set[str] = set()
+        for carpeta in carpetas:
+            for archivo in carpeta.rglob("*.html"):
+                texto = archivo.read_text(encoding="utf-8")
+                if "<link" in texto or "bootstrap" in texto or "estilos.css" in texto:
+                    con_links.add(archivo.relative_to(settings.BASE_DIR).as_posix())
+        self.assertEqual(con_links, {"templates/base.html", "templates/500.html"})
+
+    def test_500_se_renderiza_sin_extender_y_contiene_links(self) -> None:
+        """`500.html` es autocontenida, no depende del contexto y carga Bootstrap antes de `estilos.css`."""
+        fuente = (settings.BASE_DIR / "templates" / "500.html").read_text(encoding="utf-8")
+        for prohibido in ("{% extends", "{% url", "messages"):
+            self.assertNotIn(prohibido, fuente)
+
+        html = render_to_string("500.html")
+        bootstrap_url = (
+            "https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css"
+        )
+        self.assertIn(bootstrap_url, html)
+        self.assertIn('crossorigin="anonymous"', html)
+        self.assertIn("catalogo/css/estilos.css", html)
+        self.assertLess(html.index(bootstrap_url), html.index("catalogo/css/estilos.css"))
+        self.assertIn("Algo salió mal", html)
+
+    def test_lista_y_404_extienden_base(self) -> None:
+        """La lista y el 404 extienden `base.html`; el 500 no."""
+        r_lista = self.client.get(reverse("catalogo:lista"))
+        self.assertTemplateUsed(r_lista, "base.html")
+        self.assertTemplateUsed(r_lista, "catalogo/lista.html")
+
+        r_404 = self.client.get("/no-existe/")
+        self.assertEqual(r_404.status_code, 404)
+        self.assertTemplateUsed(r_404, "base.html")
+        self.assertTemplateUsed(r_404, "404.html")
+
+        self.client.raise_request_exception = False
+        with mock.patch(
+            "catalogo.views.GorraListView.get_queryset",
+            side_effect=RuntimeError("falla-simulada"),
+        ):
+            with self.assertLogs("django.request", level="ERROR"):
+                r_500 = self.client.get(reverse("catalogo:lista"))
+        self.assertEqual(r_500.status_code, 500)
+        self.assertTemplateUsed(r_500, "500.html")
+        self.assertTemplateNotUsed(r_500, "base.html")
+
+
+class CssPropioTests(TestCase):
+    """Pruebas del CSS propio, variables en `:root`, prefijos y ausencia de estilos inline."""
+
+    def test_plantillas_sin_atributo_style_ni_etiqueta_style(self) -> None:
+        """Ninguna plantilla del proyecto ni de la app usa `style=` ni `<style>`."""
+        carpetas = (
+            settings.BASE_DIR / "templates",
+            settings.BASE_DIR / "catalogo" / "templates",
+        )
+        for carpeta in carpetas:
+            for archivo in carpeta.rglob("*.html"):
+                with self.subTest(archivo=archivo.relative_to(settings.BASE_DIR).as_posix()):
+                    contenido = archivo.read_text(encoding="utf-8")
+                    self.assertNotIn('style="', contenido)
+                    self.assertNotIn("<style", contenido.lower())
+
+    def test_estilos_css_sin_important_y_con_variables_root_y_bootstrap(self) -> None:
+        """`estilos.css` no usa `!important` y define variables propias y `--bs-*` en `:root`."""
+        css = (settings.BASE_DIR / "static" / "catalogo" / "css" / "estilos.css").read_text(
+            encoding="utf-8"
+        )
+        self.assertNotIn("!important", css.lower())
+        self.assertIn(":root", css)
+        for variable in (
+            "--color-primario:",
+            "--color-fondo:",
+            "--color-texto:",
+            "--fuente-base:",
+            "--espaciado-md:",
+            "--bs-primary:",
+            "--bs-body-bg:",
+        ):
+            self.assertIn(variable, css)
+
+    def test_estilos_css_mobile_first_y_clases_con_prefijo_gorra(self) -> None:
+        """Usa `@media (min-width: ...)` con quiebres de Bootstrap y clases `gorra-*`."""
+        css = (settings.BASE_DIR / "static" / "catalogo" / "css" / "estilos.css").read_text(
+            encoding="utf-8"
+        )
+        self.assertNotIn("max-width:", re.sub(r"html,\s*body\s*\{[^}]*\}", "", css))
+        for quiebre in ("576px", "768px", "992px"):
+            self.assertIn(f"@media (min-width: {quiebre})", css)
+
+        clases = re.findall(r"\.([a-zA-Z_-][a-zA-Z0-9_-]*)", css)
+        self.assertTrue(clases)
+        for clase in clases:
+            self.assertTrue(
+                clase.startswith("gorra-"),
+                f"La clase '.{clase}' debe usar el prefijo 'gorra-'.",
+            )
+
+
+class GrillaTarjetasTests(TestCase):
+    """Pruebas de la grilla responsiva de tarjetas, miniatura, marcador y formato CLP."""
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        """Usa una carpeta media temporal para probar tarjetas con imagen real."""
+        super().setUpClass()
+        cls.media = tempfile.mkdtemp()
+        cls.override = override_settings(MEDIA_ROOT=cls.media)
+        cls.override.enable()
+
+    @classmethod
+    def tearDownClass(cls) -> None:
+        """Elimina la carpeta media temporal al finalizar."""
+        cls.override.disable()
+        shutil.rmtree(cls.media, ignore_errors=True)
+        super().tearDownClass()
+
+    def test_grilla_usa_clases_bootstrap_y_estructura_sin_scroll_horizontal_375px(self) -> None:
+        """La grilla usa utilidades de Bootstrap y CSS que evita desborde horizontal a 375 px."""
+        crear_gorras(2)
+        r = self.client.get(reverse("catalogo:lista"))
+        self.assertEqual(r.status_code, 200)
+        html = r.content.decode()
+        self.assertIn('class="container py-4 gorra-contenedor"', html)
+        self.assertIn('class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 row-cols-xl-4 g-3"', html)
+        self.assertIn("ratio ratio-1x1", html)
+        self.assertIn("img-fluid", html)
+        self.assertIn('loading="lazy"', html)
+
+        css = (settings.BASE_DIR / "static" / "catalogo" / "css" / "estilos.css").read_text(
+            encoding="utf-8"
+        )
+        self.assertIn("max-width: 100%;", css)
+        self.assertIn("overflow-x: hidden;", css)
+
+    def test_tarjeta_con_imagen_usa_imagen_miniatura_y_alt(self) -> None:
+        """Una gorra con imagen muestra `imagen_miniatura` y `alt` igual a su nombre."""
+        gorra = Gorra.objects.create(
+            nombre="Gorra Azul Urbana",
+            slug="gorra-azul-urbana",
+            precio=Decimal("12990"),
+            activa=True,
+            imagen=SimpleUploadedFile("azul.png", crear_imagen("PNG", (600, 600))),
+        )
+        r = self.client.get(reverse("catalogo:lista"))
+        html = r.content.decode()
+        self.assertIn(gorra.imagen_miniatura.url, html)
+        self.assertNotIn(gorra.imagen.url, html)
+        self.assertIn('alt="Gorra Azul Urbana"', html)
+        self.assertIn("img-fluid", html)
+        self.assertIn('loading="lazy"', html)
+
+    def test_gorra_sin_imagen_usa_marcador_y_no_rompe_tarjeta(self) -> None:
+        """Una gorra sin imagen usa `sin-imagen.webp` y mantiene la tarjeta válida."""
+        Gorra.objects.create(
+            nombre="Gorra Sin Foto",
+            slug="gorra-sin-foto",
+            precio=Decimal("9990"),
+            activa=True,
+        )
+        r = self.client.get(reverse("catalogo:lista"))
+        self.assertEqual(r.status_code, 200)
+        html = r.content.decode()
+        self.assertIn("catalogo/img/sin-imagen.webp", html)
+        self.assertIn('alt="Gorra Sin Foto"', html)
+        self.assertIn("Gorra Sin Foto", html)
+
+    def test_precio_12990_se_ve_como_pesos_chilenos(self) -> None:
+        """El precio `12990` se renderiza como `$12.990` usando el formato `es-cl`."""
+        Gorra.objects.create(
+            nombre="Gorra Clasica",
+            slug="gorra-clasica",
+            precio=Decimal("12990"),
+            activa=True,
+        )
+        r = self.client.get(reverse("catalogo:lista"))
+        self.assertContains(r, "$12.990")
+
+
+def _luminancia_relativa(hex_color: str) -> float:
+    """Calcula la luminancia relativa WCAG 2.1 de un color `#rrggbb`."""
+    valor = hex_color.lstrip("#")
+    canales = []
+    for inicio in (0, 2, 4):
+        srgb = int(valor[inicio : inicio + 2], 16) / 255.0
+        if srgb <= 0.03928:
+            canales.append(srgb / 12.92)
+        else:
+            canales.append(((srgb + 0.055) / 1.055) ** 2.4)
+    return 0.2126 * canales[0] + 0.7152 * canales[1] + 0.0722 * canales[2]
+
+
+def _razon_contraste(color_a: str, color_b: str) -> float:
+    """Calcula la razón de contraste WCAG entre dos colores hexadecimales."""
+    lum_a = _luminancia_relativa(color_a)
+    lum_b = _luminancia_relativa(color_b)
+    claro, oscuro = max(lum_a, lum_b), min(lum_a, lum_b)
+    return (claro + 0.05) / (oscuro + 0.05)
+
+
+class PaginacionYAccesibilidadTests(TestCase):
+    """Pruebas de paginación con `aria-label`, estado vacío y accesibilidad mínima."""
+
+    def test_estado_vacio_se_muestra_con_cero_gorras(self) -> None:
+        """Con 0 gorras activas se muestra el mensaje amable reestilizado y no la grilla."""
+        crear_gorras(2, activa=False, prefijo="inact")
+        r = self.client.get(reverse("catalogo:lista"))
+        self.assertEqual(r.status_code, 200)
+        html = r.content.decode()
+        self.assertIn('class="gorra-vacio"', html)
+        self.assertIn("Por ahora no hay gorras disponibles", html)
+        self.assertNotIn("gorra-card", html)
+        self.assertNotIn("<nav", html)
+
+    def test_controles_paginacion_con_aria_label(self) -> None:
+        """Anterior, siguiente y página actual tienen `aria-label` y `aria-current`."""
+        crear_gorras(25)
+
+        r1 = self.client.get(reverse("catalogo:lista"))
+        html1 = r1.content.decode()
+        self.assertIn('aria-label="Paginación del catálogo"', html1)
+        self.assertNotIn('aria-label="Página anterior"', html1)
+        self.assertIn('aria-current="page"', html1)
+        self.assertIn('aria-label="Página actual, página 1 de 3"', html1)
+        self.assertIn('aria-label="Página siguiente"', html1)
+
+        r2 = self.client.get(reverse("catalogo:lista"), {"page": 2})
+        html2 = r2.content.decode()
+        self.assertIn('aria-label="Página anterior"', html2)
+        self.assertIn('aria-label="Página actual, página 2 de 3"', html2)
+        self.assertIn('aria-label="Página siguiente"', html2)
+
+        r3 = self.client.get(reverse("catalogo:lista"), {"page": 3})
+        html3 = r3.content.decode()
+        self.assertIn('aria-label="Página anterior"', html3)
+        self.assertIn('aria-label="Página actual, página 3 de 3"', html3)
+        self.assertNotIn('aria-label="Página siguiente"', html3)
+
+    def test_accesibilidad_teclado_foco_visible_tamano_tactil_y_contraste(self) -> None:
+        """Enlaces operables por teclado, foco visible, tamaño táctil >= 44 px y contraste AA."""
+        crear_gorras(25)
+        paginas = (
+            self.client.get(reverse("catalogo:lista"), {"page": 2}).content.decode(),
+            self.client.get("/no-existe/").content.decode(),
+            render_to_string("500.html"),
+        )
+        for html in paginas:
+            enlaces = re.findall(r"<a\b[^>]*>", html)
+            self.assertTrue(enlaces)
+            for enlace in enlaces:
+                self.assertIn('href="', enlace)
+                self.assertNotIn('tabindex="-1"', enlace)
+                self.assertTrue(
+                    "gorra-paginacion-enlace" in enlace or "gorra-boton" in enlace,
+                    f"El enlace {enlace} debe usar una clase táctil accesible.",
+                )
+
+        css = (settings.BASE_DIR / "static" / "catalogo" / "css" / "estilos.css").read_text(
+            encoding="utf-8"
+        )
+        self.assertIn(":focus-visible", css)
+        self.assertIn("outline:", css)
+        self.assertIn("--tamano-tactil-min: 2.75rem;", css)
+        self.assertIn("min-height: var(--tamano-tactil-min);", css)
+        self.assertIn("min-width: var(--tamano-tactil-min);", css)
+
+        variables = dict(re.findall(r"(--color-[a-z-]+):\s*(#[0-9a-fA-F]{6})", css))
+        for fg, bg in (
+            ("--color-texto", "--color-fondo"),
+            ("--color-texto", "--color-superficie"),
+            ("--color-primario", "--color-superficie"),
+            ("--color-primario", "--color-fondo"),
+        ):
+            self.assertGreaterEqual(
+                _razon_contraste(variables[fg], variables[bg]),
+                4.5,
+                f"Contraste insuficiente entre {fg} y {bg}.",
+            )
+
+
+class DisenoGorrasClTests(TestCase):
+    """Pruebas de la maquetación GORRAS CL sin tira 'Nuevos ingresos'."""
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        """Usa una carpeta media temporal para gorras con imagen."""
+        super().setUpClass()
+        cls.media = tempfile.mkdtemp()
+        cls.override = override_settings(MEDIA_ROOT=cls.media)
+        cls.override.enable()
+
+    @classmethod
+    def tearDownClass(cls) -> None:
+        """Limpia la carpeta media temporal al finalizar."""
+        cls.override.disable()
+        shutil.rmtree(cls.media, ignore_errors=True)
+        super().tearDownClass()
+
+    def _crear_gorra_con_imagen(self, indice: int, precio: str = "12990") -> Gorra:
+        """Crea una gorra activa con imagen válida."""
+        return Gorra.objects.create(
+            nombre=f"Gorra Compacta {indice}",
+            slug=f"gorra-compacta-{indice}",
+            precio=Decimal(precio),
+            activa=True,
+            imagen=SimpleUploadedFile(
+                f"compacta_{indice}.png", crear_imagen("PNG", (400, 400))
+            ),
+        )
+
+    def test_estructura_visual_mockup_gorras_cl_sin_nuevos_ingresos(self) -> None:
+        """Verifica marca única CAPS ROUGH, precios con CLP, Cómo comprar (3 pasos) y WhatsApp prellenado."""
+        self._crear_gorra_con_imagen(1)
+        r = self.client.get(reverse("catalogo:lista"))
+        self.assertEqual(r.status_code, 200)
+        html = r.content.decode()
+        self.assertNotIn("Nuevos ingresos", html)
+        self.assertNotIn('GORRAS <span class="gorra-texto-acento">CL</span>', html)
+        self.assertEqual(html.count('CAPS <span class="gorra-texto-acento">ROUGH</span>'), 2)
+        for fragmento in (
+            "gorra-topbar",
+            "CAPS",
+            "ROUGH",
+            "ESTILO",
+            "Ver Catálogo",
+            "Compra Segura",
+            "Atención en menos de 24 horas",
+            "Calidad Garantizada",
+            "NUESTRO CATÁLOGO",
+            "DESTACADAS",
+            "gorra-aviso",
+            "$12.990",
+            "CLP",
+            "wa.me/?text=Hola%2C%20me%20interesa%20la%20gorra%20c%C3%B3digo%20Gorra%20Compacta%201",
+            "gorra-card-agregar",
+            "Consultar",
+            "como-comprar",
+            "Elige tu modelo",
+            "Toca Consultar",
+            "Coordina tu entrega",
+            "¿Tienes dudas?",
+            "Escríbenos por WhatsApp",
+            "gorra-whatsapp-flotante",
+            "gorra-footer",
+        ):
+            with self.subTest(fragmento=fragmento):
+                self.assertIn(fragmento, html)
+
+
+
+
 

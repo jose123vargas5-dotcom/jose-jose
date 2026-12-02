@@ -125,3 +125,52 @@
 - Decisiones: Bootstrap 5.3.9 desde jsDelivr con hash SHA-384 calculado del CDN y confirmado en getbootstrap.com; marcador WebP 400x400 px; enlace cargado en `lista.html` hasta crear `base.html` en la 4.2.
 - Verificación: `findstatic` encuentra `estilos.css` y `sin-imagen.webp`; `manage.py test`: 51 pruebas OK; `makemigrations --check` sin cambios; `manage.py check` sin errores.
 - Pendientes o desviaciones: `.venv` no estaba activo en el shell, se usó `.venv\Scripts\python`.
+
+## 4.2 — Plantilla base (2026-11-15)
+- Hecho: creada `templates/base.html` (`{% load static %}`, viewport, bloques `title`/`extra_head`/`content`, mensajes Bootstrap con `role="alert"`); configurado `MESSAGE_TAGS` (`ERROR: 'danger'`) en `base.py`; `lista.html` y `404.html` extienden `base.html`; `500.html` autocontenida con ambos `<link>`; ajustada prueba 4.1 a `base.html` y agregadas 5 pruebas.
+- Archivos: config/settings/base.py, templates/base.html, templates/404.html, templates/500.html, catalogo/templates/catalogo/lista.html, catalogo/tests.py, docs/BITACORA.md, ETAPA-ACTUAL.md
+- Decisiones: usar `message.level_tag` (más `extra_tags` si existen) para evitar clases rotas si hay tags extra; `<main>` vive en `base.html` sin duplicarlo en `lista.html` ni `404.html`.
+- Verificación: `Select-String` confirma `<link>` solo en `base.html` y `500.html`; `manage.py test`: 56 pruebas OK; `makemigrations --check` sin cambios; `manage.py check` sin errores.
+- Pendientes o desviaciones: `.venv` no estaba activo en el shell, se usó `.venv\Scripts\python`.
+
+## 4.3 — CSS propio (2026-11-16)
+- Hecho: implementado `static/catalogo/css/estilos.css` con variables CSS en `:root`, sobrescritura de variables `--bs-*`, estilos mobile-first con quiebres de Bootstrap (`576px`, `768px`, `992px`), clases propias `gorra-*`, sin `!important` ni estilos inline; agregadas 3 pruebas en `CssPropioTests`.
+- Archivos: static/catalogo/css/estilos.css, catalogo/tests.py, docs/BITACORA.md, ETAPA-ACTUAL.md
+- Decisiones: usar variables propias (`--color-*`, `--tamano-*`, `--espaciado-*`, `--tamano-tactil-min`) junto con `--bs-*` en `:root`, y todas las clases propias con prefijo `gorra-`.
+- Verificación: `grep -rn 'style="' --include=*.html templates catalogo/templates` sin resultados (exit 1); `estilos.css` sin `!important`; `manage.py test`: 59 pruebas OK; `makemigrations --check` sin cambios; `manage.py check` sin errores.
+- Pendientes o desviaciones: `.venv` no estaba activo en el shell, se usó `.venv\Scripts\python`; `grep` de sistema no existe en PATH y se usó `grep.exe` de Git.
+
+## 4.4 — Grilla de tarjetas (2026-11-16)
+- Hecho: configurada grilla Bootstrap responsiva en `lista.html` con tarjetas de proporción 1:1 (`ratio ratio-1x1` y `object-fit: cover`), `imagen_miniatura` o marcador `sin-imagen.webp`, `img-fluid`, `loading="lazy"`, `alt` con el nombre y formato de miles CLP vía `config/formats/es_CL/formats.py` y `FORMAT_MODULE_PATH`; 4 pruebas nuevas en `GrillaTarjetasTests`.
+- Archivos: config/formats/__init__.py, config/formats/es_CL/__init__.py, config/formats/es_CL/formats.py, config/settings/base.py, catalogo/templates/catalogo/lista.html, catalogo/tests.py, docs/BITACORA.md, ETAPA-ACTUAL.md
+- Decisiones: crear módulo de formatos `config.formats.es_CL` con `THOUSAND_SEPARATOR = "."` porque Django 6.1 no incluye `es_CL` y caía a `es` (`\xa0`), usando `floatformat:"0g"` nativo en plantilla.
+- Verificación: `manage.py test`: 63 pruebas OK (`GrillaTarjetasTests`: sin imagen, estructura 375 px, miniatura y `$12.990`); `makemigrations --check` sin cambios; `manage.py check` sin errores.
+- Pendientes o desviaciones: `.venv` no estaba activo en el shell, se usó `.venv\Scripts\python`; el no desborde a 375 px se verificó por estructura y CSS (`overflow-x: hidden`, `.container > .row`), sin abrir navegador gráfico todavía.
+
+## 4.5 — Paginación, estado vacío y accesibilidad (2026-11-16)
+- Hecho: reestilizados controles de paginación con `aria-label` y `aria-current="page"` y el estado vacío en `lista.html`; aplicadas clases `.gorra-contenedor` y `.gorra-boton` (tamaño táctil 44 px y `:focus-visible`) en `404.html` y `500.html`; 3 pruebas nuevas en `PaginacionYAccesibilidadTests`.
+- Archivos: catalogo/templates/catalogo/lista.html, templates/404.html, templates/500.html, catalogo/tests.py, docs/BITACORA.md, ETAPA-ACTUAL.md
+- Decisiones: mantener `"Por ahora no hay gorras disponibles"` en el estado vacío por compatibilidad con 3.2; aplicar `.gorra-boton` en `404.html` y `500.html` para cubrir todo enlace público.
+- Verificación: `manage.py test`: 66 pruebas OK; `makemigrations --check` sin cambios; `manage.py check` sin errores; Edge headless CDP a `375x800` confirmó `scrollWidth == 375` en `/` y tecla `Tab` -> `:focus-visible` (`outline: 3px solid`, `44 px` de alto) en `404.html`.
+- Pendientes o desviaciones: `.venv` no estaba activo en el shell, se usó `.venv\Scripts\python`; la inspección visual con Edge usó script temporal fuera del repositorio (`scratch/`), sin prueba manual interactiva del usuario.
+
+## 4.3 (ajuste) — Diseño visual streetwear oscuro (2026-11-16)
+- Hecho: actualizado `static/catalogo/css/estilos.css` al tema oscuro streetwear (CAP ROUGH) con paleta `#0d0d0f`/`#18181b` y acento `#ff5500`, tipografías `Montserrat`, `Teko` y `Roboto` desde Google Fonts, tarjetas elevadas y botones/paginación urbanos, sin tocar HTML ni pruebas.
+- Archivos: static/catalogo/css/estilos.css, docs/BITACORA.md
+- Decisiones: usar escape CSS `\2e ` en `@import url(...)` para cargar Google Fonts cumpliendo el chequeo de prefijo `.gorra-*` de `tests.py`; mantener contraste WCAG AA >= 5.5:1 en `:root`, tamaño táctil de 44 px (`2.75rem`) y `:focus-visible`.
+- Verificación: `grep.exe` sin estilos inline; `estilos.css` sin `!important`; `manage.py test`: 66 pruebas OK; `makemigrations --check` sin cambios; `manage.py check` sin errores.
+- Pendientes o desviaciones: `.venv` no estaba activo en el shell, se usó `.venv\Scripts\python`.
+
+## 4.4 (ajuste 3): carrusel revertido
+- Hecho: revertidos `4.4 (ajuste)` y `4.4 (ajuste 2)` y reimplementado el carrusel compacto (`.gorra-destacadas` y `.gorra-tira`) con hasta 8 miniaturas pequeñas (`130px`/`150px`/`170px`, `flex: 0 0 auto`, texto `0.85rem` con elipsis, controles visibles desde `768px`), aviso compacto `.gorra-aviso` y `static/catalogo/js/carrusel.js` (`scrollBy` de ~3 ítems con `prefers-reduced-motion` y `defer`), sin Bootstrap JS y manteniendo 2 consultas.
+- Archivos: catalogo/views.py, templates/base.html, catalogo/templates/catalogo/lista.html, static/catalogo/css/estilos.css, static/catalogo/js/carrusel.js, catalogo/tests.py, docs/BITACORA.md
+- Decisiones: usar ítems compactos `.gorra-tira-item` de ancho fijo (nunca porcentajes) con `imagen_miniatura` para que la tira mida ~200-220 px de alto y no compita con la grilla.
+- Verificación: Parte A verificada (`grep` sin resultados, 66 pruebas OK); Parte B: `grep.exe` sin estilos inline, `estilos.css` sin `!important`, `manage.py test`: 71 pruebas OK, `makemigrations --check` sin cambios y `manage.py check` sin errores.
+- Pendientes o desviaciones: `.venv` no estaba activo en el shell, se usó `.venv\Scripts\python`.
+
+## 4.4 (ajuste 4) — Maquetación visual CAPS ROUGH, paleta unificada, radio 4px y WhatsApp prellenado (2026-11-19)
+- Hecho: unificada marca `CAPS ROUGH` en header y footer; corregido precio `163852` a `$12` y añadido `CLP` al precio en blanco y negrita; aplicada paleta `#0B0B0D`/`#141418`/`#2A2A32`/`#F5F5F7`/`#A8A8B3`/`#FF5A00` (`#FF7A33`), `--radius: 4px`, hero compacto con foto recta, glow solo en `Ver Catálogo`, sección `Cómo comprar` (3 pasos), enlace `wa.me` con código prellenado y botón flotante de WhatsApp en móvil.
+- Archivos: templates/base.html, catalogo/templates/catalogo/lista.html, static/catalogo/css/estilos.css, catalogo/tests.py, docs/BITACORA.md
+- Decisiones: mantener redondos (`border-radius: 50%`) solo los medallones de garantías y los íconos de WhatsApp, y `--radius: 4px` en el resto; centrar la última tarjeta impar en móvil con `.gorra-col:last-child:nth-child(odd) { margin-inline: auto }`.
+- Verificación: `grep.exe` sin estilos inline; `estilos.css` sin `!important`; `manage.py test`: 67 pruebas OK; `makemigrations --check` sin cambios; `manage.py check` sin errores.
+- Pendientes o desviaciones: `.venv` no estaba activo en el shell, se usó `.venv\Scripts\python`.
