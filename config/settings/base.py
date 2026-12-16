@@ -17,6 +17,7 @@ from pathlib import Path
 import environ
 from django.contrib.messages import constants as messages_constants
 from django.core.exceptions import ImproperlyConfigured
+from django.utils.csp import CSP
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
@@ -57,6 +58,8 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
+    'django.middleware.csp.ContentSecurityPolicyMiddleware',
+    'catalogo.middleware.RateLimitMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
@@ -77,6 +80,7 @@ TEMPLATES = [
                 'django.template.context_processors.request',
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
+                'catalogo.context_processors.configuracion_catalogo',
             ],
         },
     },
@@ -132,6 +136,7 @@ USE_TZ = True
 # https://docs.djangoproject.com/en/6.1/howto/static-files/
 
 STATIC_URL = '/static/'
+STATIC_ROOT = BASE_DIR / 'staticfiles'
 STATICFILES_DIRS = [BASE_DIR / 'static']
 
 
@@ -184,9 +189,61 @@ IMAGEN_FORMATOS_PERMITIDOS = ['jpg', 'jpeg', 'png', 'webp']
 IMAGEN_PESO_MAXIMO_MB = 10
 IMAGEN_PESO_MAXIMO_BYTES = IMAGEN_PESO_MAXIMO_MB * 1024 * 1024
 IMAGEN_LADO_MAXIMO_PX = 8000
+IMAGEN_MAX_PIXELES = 48_000_000
+
+# Límites de subida a nivel de servidor Django
+DATA_UPLOAD_MAX_MEMORY_SIZE = 2_621_440
+FILE_UPLOAD_MAX_MEMORY_SIZE = 2_621_440
+DATA_UPLOAD_MAX_NUMBER_FILES = 20
 
 # Carga múltiple del admin: máximo de archivos por envío (ver docs/ARQUITECTURA.md)
 CARGA_MULTIPLE_MAX_ARCHIVOS = 10
 
+# Ruta del panel de administración (configurable por entorno; en producción usar ruta oculta)
+_admin_url_raw = env('ADMIN_URL', default='admin/').strip().lstrip('/')
+ADMIN_URL = (
+    (_admin_url_raw if _admin_url_raw.endswith('/') else f'{_admin_url_raw}/')
+    if _admin_url_raw
+    else 'admin/'
+)
+
+# Teléfono de WhatsApp del negocio (solo dígitos; vacío usa https://wa.me/)
+WHATSAPP_TELEFONO = env('WHATSAPP_TELEFONO', default='').strip()
+
+# Redes sociales públicas del negocio (URLs https:// completas; vacío oculta el enlace)
+INSTAGRAM_URL = env('INSTAGRAM_URL', default='').strip()
+TIKTOK_URL = env('TIKTOK_URL', default='').strip()
+
+# Proxies inversos confiables para extraer X-Forwarded-For (IPs o subredes CIDR)
+TRUSTED_PROXY_IPS = env.list('TRUSTED_PROXY_IPS', default=[])
+
+# Cabeceras y cookies de seguridad (activas en todos los entornos)
+X_FRAME_OPTIONS = 'DENY'
+SECURE_CONTENT_TYPE_NOSNIFF = True
+SECURE_REFERRER_POLICY = 'strict-origin-when-cross-origin'
+SESSION_COOKIE_HTTPONLY = True
+SESSION_COOKIE_SAMESITE = 'Lax'
+CSRF_COOKIE_SAMESITE = 'Lax'
+SECURE_CSP = {
+    'default-src': [CSP.SELF],
+    'script-src': [CSP.SELF],
+    'style-src': [
+        CSP.SELF,
+        'https://cdn.jsdelivr.net',
+    ],
+    'font-src': [CSP.SELF],
+    'img-src': [CSP.SELF, 'data:'],
+    'connect-src': [CSP.SELF],
+    'object-src': [CSP.NONE],
+    'base-uri': [CSP.SELF],
+    'frame-ancestors': [CSP.NONE],
+    'form-action': [CSP.SELF],
+}
+
 # Mensajes: Django usa "error" y Bootstrap espera "danger".
 MESSAGE_TAGS = {messages_constants.ERROR: 'danger'}
+
+# Límites de peticiones por IP (anti-bots y fuerza bruta)
+RATE_LIMIT_VENTANA_SEG = 60
+RATE_LIMIT_LOGIN_MAX = 5
+RATE_LIMIT_CATALOGO_MAX = 60

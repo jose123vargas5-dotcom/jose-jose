@@ -174,3 +174,142 @@
 - Decisiones: mantener redondos (`border-radius: 50%`) solo los medallones de garantías y los íconos de WhatsApp, y `--radius: 4px` en el resto; centrar la última tarjeta impar en móvil con `.gorra-col:last-child:nth-child(odd) { margin-inline: auto }`.
 - Verificación: `grep.exe` sin estilos inline; `estilos.css` sin `!important`; `manage.py test`: 67 pruebas OK; `makemigrations --check` sin cambios; `manage.py check` sin errores.
 - Pendientes o desviaciones: `.venv` no estaba activo en el shell, se usó `.venv\Scripts\python`.
+
+
+## 4.4 (ajuste 5) — Rediseño visual estilo boutique vintage claro (2026-12-02)
+- Hecho: reescrito `estilos.css` con tema claro inspirado en la referencia del usuario: header crema con filete negro, marca serif itálica dorada, hero tipo banner con foto a todo el bloque y degradado, títulos en mayúsculas espaciadas (`Jost`), regla negra gruesa sobre secciones, tarjetas planas sobre fondo crema, precio a la derecha y botones rectos de contorno negro; sin tocar HTML, textos, enlaces ni pruebas.
+- Archivos: static/catalogo/css/estilos.css, docs/BITACORA.md
+- Decisiones: paleta `#FFFFFF`/`#F3F0EA`/`#111111`/`#5F5B55` con acento dorado `#8A6A32`; `--radius: 0px`; selectores `.gorra-boton.gorra-nav-enlace` y `.gorra-boton.gorra-marca` para que el menú y la marca no hereden el borde de botón; `background-clip: content-box` en el hero para alinearlo con la grilla.
+- Verificación: `manage.py test`: 67 pruebas OK; `makemigrations --check` sin cambios; `manage.py check` sin errores; 0 `!important`; 0 estilos inline; capturas Edge headless a 1280 px y 500 px revisadas.
+- Pendientes o desviaciones: `.venv` no estaba activo, se usó `.venv\Scripts\python`; Edge headless no baja de ~500 px de ancho, el móvil de 375 px no se verificó con captura. Respaldo del CSS anterior fuera del repositorio (scratch).
+
+## 4.4 (ajuste 5, caché) — Versión en el enlace de estilos.css (2026-12-02)
+- Hecho: agregado `?v=20261202` al `<link>` de `estilos.css` en `base.html` y `500.html`, porque el navegador seguía mostrando el CSS oscuro guardado en caché (el log de `runserver` no mostraba la petición `GET /static/...`).
+- Archivos: templates/base.html, templates/500.html, docs/BITACORA.md
+- Decisiones: versión manual por fecha, sin `ManifestStaticFilesStorage`, para no sumar configuración; hay que cambiarla cada vez que se edite el CSS.
+- Verificación: `manage.py test` en verde.
+- Pendientes o desviaciones: ninguna.
+
+## 4.4 (ajuste 5, pulido) — Ajustes de tarjetas, hero, garantías y móvil (2026-12-02)
+- Hecho: marco crema visible en `.gorra-card-img` (`padding` 0.65rem/0.9rem), pie de tarjeta en grilla de 2 columnas con `Consultar` a ancho completo, eliminada la regla que centraba la última tarjeta impar, hero apilado sin superposición en móvil y simétrico en escritorio (`55%`), header centrado en móvil con subrayado ajustado al texto, 3 garantías simétricas con divisores y bordes en pasos y footer; subido `?v=20261202b`.
+- Archivos: static/catalogo/css/estilos.css, templates/base.html, templates/500.html, docs/BITACORA.md
+- Decisiones: usar `grid-template-columns: 1fr auto` en `.gorra-card-body` con `display: contents` en `.gorra-card-pie` para alinear código y precio sin tocar el HTML.
+- Verificación: `manage.py test`: 67 pruebas OK; `manage.py check` sin errores; `makemigrations --check --dry-run` sin cambios; 0 `!important`; 0 estilos inline; capturas Edge headless a 1280 px y 500 px revisadas.
+- Pendientes o desviaciones: `.venv` no estaba activo, se usó `.venv\Scripts\python`; falta inspección visual a 375 px en DevTools.
+
+
+## Seguridad (ajuste) — Anti-bots, auditoría de login y pruebas SQLi/XSS (2026-12-02)
+- Hecho: creado `RateLimitMiddleware` en `catalogo/middleware.py` (Interceptor) con constantes en `config/settings/base.py`, conectado `user_login_failed` en `catalogo/signals.py` (Observer) y añadidas 4 pruebas de ataque SQLi/XSS/bots en `SeguridadSqlXssYBotsTests`.
+- Archivos: config/settings/base.py, catalogo/middleware.py, catalogo/signals.py, catalogo/tests.py, docs/ARQUITECTURA.md, docs/BITACORA.md
+- Decisiones: `django.core.cache` y `REMOTE_ADDR` sin dependencias externas, sin lista negra regex contra SQLi y usando señales nativas para desacoplar el Admin.
+- Verificación: `manage.py test`: 71 pruebas OK; `manage.py check` sin errores; `makemigrations --check --dry-run` sin cambios.
+- Pendientes o desviaciones: `.venv` no estaba activo, se usó `.venv\Scripts\python`; si en producción hay proxy inverso, configurar la extracción segura de IP en el proxy/WSGI.
+
+
+## Galería de producto — Múltiples fotos en Admin y modal en catálogo (2026-12-02)
+- Hecho: creado modelo `ImagenGorra` con migración `0003_imagengorra`, limpieza automática en `catalogo/signals.py`, `ImagenGorraInline` en `GorraAdmin`, endpoint JSON `GorraFotosView` (`/gorras/<slug>/fotos/`), modal `#gorra-modal` en `lista.html`, `static/catalogo/js/galeria.js`, estilos `.gorra-modal*` (`?v=20261202c`) y 4 pruebas en `GaleriaFotosGorraTests` (además de ajustar el management form en 2 pruebas de Admin).
+- Archivos: catalogo/models.py, catalogo/migrations/0003_imagengorra.py, catalogo/signals.py, catalogo/admin.py, catalogo/views.py, catalogo/urls.py, catalogo/middleware.py, catalogo/templates/catalogo/lista.html, static/catalogo/js/galeria.js, static/catalogo/css/estilos.css, templates/base.html, templates/500.html, catalogo/tests.py, docs/OPERACION.md, docs/ARQUITECTURA.md, docs/BITACORA.md
+- Decisiones: patrón Master-Detail (`ImagenGorra`) + Lazy Loading JSON en vez de columnas fijas o precarga en portada, conservando 2 consultas en `/` y limpieza automática WebP/EXIF/disco.
+- Verificación: `manage.py test`: 75 pruebas OK (`17.473s`); `manage.py check` sin errores; `makemigrations --check --dry-run` sin cambios; 0 `!important`; 0 estilos inline; capturas Edge headless revisadas.
+- Pendientes o desviaciones: `.venv` no estaba activo, se usó `.venv\Scripts\python`; falta probar manualmente el clic e interacción del modal en navegador gráfico.
+
+
+## Carrito de consultas múltiples — Botones, modal y enlace WhatsApp combinado (2026-12-02)
+- Hecho: añadido botón `Mi consulta (0)` en `.gorra-aviso`, botón `+ Agregar a consulta` en cada tarjeta y en el modal de fotos, botón flotante `#gorra-carrito-flotante`, modal `#gorra-carrito-modal` con control de cantidades y total CLP, lógica en `static/catalogo/js/carrito.js` (`localStorage` + `wa.me`), sincronización con `galeria.js`, estilos en `estilos.css` (`?v=20261202d`) y 2 pruebas en `CarritoConsultasMultiplesTests`.
+- Archivos: catalogo/templates/catalogo/lista.html, static/catalogo/js/carrito.js, static/catalogo/js/galeria.js, static/catalogo/css/estilos.css, templates/base.html, templates/500.html, catalogo/tests.py, docs/ARQUITECTURA.md, docs/BITACORA.md
+- Decisiones: patrón Client-Side Repository (`localStorage`) + Observer UI Sync en lugar de carrito en SQLite o sesión, evitando consultas extra y manteniendo compatibilidad con la paginación y el envío por WhatsApp.
+- Verificación: `manage.py test`: 77 pruebas OK (`18.079s`); `manage.py check` sin errores; `makemigrations --check --dry-run` sin cambios; 0 `!important`; 0 estilos inline; capturas Edge headless a 1280 px y 500 px revisadas.
+- Pendientes o desviaciones: `.venv` no estaba activo, se usó `.venv\Scripts\python`; interacción DOM del carrito pendiente de prueba manual en navegador gráfico.
+
+
+## Auditoría integral de seguridad, rendimiento y WCAG (2026-12-12)
+- Hecho: cerradas brechas OWASP/ASVS en validadores (píxeles totales 48 MP, formato interno Pillow, streams sin `seek`), limpieza total EXIF/ICC y prevención de huérfanos en `models.py` + `save()` con regla precio 0 + índices compuestos (`0004`); extracción segura de IP detrás de `TRUSTED_PROXY_IPS` y saneamiento CWE-117 en `seguridad.py`/`middleware.py`/`signals.py`/`admin.py`; preservación de permisos de otras apps en `SoloPermisosDelCatalogoMixin` y reintentos ante colisión de `slug`; endurecimiento de `prod.py` (`DEBUG=False`, HSTS, CSP, `ManifestStaticFilesStorage`, caché compartida, `MAILERS` SMTP) y `wsgi.py`/`asgi.py`; mejoras SEO/WCAG/CLS en plantillas/parciales/CSS/JS y división de pruebas en `catalogo/tests/`.
+- Archivos: catalogo/{seguridad,context_processors,validators,imagenes,models,middleware,signals,views,admin}.py, catalogo/migrations/0004_*, config/{wsgi,asgi}.py, config/settings/{base,prod}.py, templates/{base,404,500}.html, templates/partials/marca_logo.html, catalogo/templates/catalogo/{lista.html,partials/*}, catalogo/templates/admin/catalogo/gorra/carga_multiple.html, static/catalogo/{css/estilos.css,js/{galeria,carrito,carga_multiple}.js}, catalogo/tests/*, .env.example, .gitignore, README.md, docs/{ARQUITECTURA,OPERACION,BITACORA}.md.
+- Decisiones: usar `ContentSecurityPolicyMiddleware` nativo de Django 6.1 y `FileBasedCache` como respaldo compartido sin sumar dependencias; dividir `tests.py` en paquete con aislamiento de caché y `MEDIA_ROOT`.
+- Verificación: `makemigrations --check --dry-run` limpio; `manage.py check` 0 issues; `manage.py check --deploy` en `prod` 0 issues; `manage.py test`: 97 pruebas OK.
+- Pendientes o desviaciones: `.venv` no estaba activo en el shell, se usó `.venv\Scripts\python`.
+
+## Mejoras admin, ruta oculta y frontend UX (2026-12-12)
+- Hecho: añadida `ADMIN_URL` configurable (obligatoria distinta de `admin/` en `prod.py`, `/admin/` devuelve 404 y `RateLimitMiddleware` lee la ruta dinámica); refactorizado `catalogo/admin.py` (`AyudaImagenMixin`, `_html_miniatura`, `_base_slug`, `campo_permisos` explícito y sin limpieza duplicada); añadidos búsqueda `?q=`, orden `?orden=`, conteo de fotos en tarjeta (`Ver N fotos`), botón `Mi consulta` en header sticky, toast, swipe táctil, indicador de carga y mejoras de encuadre/espaciado/jerarquía de botones.
+- Archivos: config/{urls.py,settings/{base,prod}.py}, catalogo/{admin,middleware,views}.py, templates/base.html, catalogo/templates/catalogo/{lista.html,partials/{modal_galeria,modal_carrito}.html}, static/catalogo/{css/estilos.css,js/{galeria,carrito}.js}, catalogo/tests/test_{catalogo_ui,seguridad}.py, .env.example, README.md, docs/{ARQUITECTURA,BITACORA}.md.
+- Decisiones: mantener imagen de Hero con `imagen_miniatura` para preservar la regla de no exponer fotos de 1200 px antes del modal y hacer clicable su etiqueta para abrir la galería.
+- Verificación: `makemigrations --check --dry-run` limpio; `manage.py check` 0 issues; `manage.py check --deploy` con `prod` + `ADMIN_URL` 0 issues; `manage.py test` en verde.
+- Pendientes o desviaciones: `.venv` no estaba activo en el shell, se usó `.venv\Scripts\python`.
+
+## Redes sociales y Clientes satisfechos (2026-12-12)
+- Hecho: añadidas variables `INSTAGRAM_URL` y `TIKTOK_URL` con validación de dominio/HTTPS en `context_processors.py` y botones seguros en `lista.html` + `base.html`; creado modelo `ClienteSatisfecho` con migración `0005`, señales de borrado, `ClienteSatisfechoAdmin`, sección `#clientes-satisfechos` (hasta 6 tarjetas), estilos `.gorra-cliente*` y 3 pruebas nuevas (presupuesto de portada actualizado a 3 consultas constantes).
+- Archivos: config/settings/base.py, .env.example, catalogo/{context_processors,models,signals,admin,views}.py, catalogo/migrations/0005_clientesatisfecho.py, templates/{base.html,partials/icono_red_social.html}, catalogo/templates/catalogo/lista.html, static/catalogo/css/estilos.css, catalogo/tests/test_{catalogo_ui,seguridad}.py, README.md, docs/{ARQUITECTURA,OPERACION,BITACORA}.md.
+- Decisiones: ocultar la sección `#clientes-satisfechos` si no hay registros activos y ocultar enlaces de redes si no están configurados en `.env`.
+- Verificación: `makemigrations --check --dry-run` limpio; `manage.py check` 0 issues; `manage.py check --deploy` en `prod` 0 issues; `manage.py test` en verde.
+- Pendientes o desviaciones: `.venv` no estaba activo en el shell, se usó `.venv\Scripts\python`.
+
+## Quiénes somos, Políticas, Cookies, FAQ y Footer 3 columnas (2026-12-12)
+- Hecho: añadidas rutas/plantillas `/envios-y-cambios/`, `/privacidad/` y `/cookies/` (`PaginaInformativaView`, 0 consultas SQL), sección `#quienes-somos`, acordeón FAQ `#preguntas-frecuentes`, aviso discreto de cookies (`aviso_cookies.html` + `cookies.js`), footer en 3 columnas, favicon SVG (`favicon.svg`), acento serif itálico en títulos, monograma/comilla en reseñas sin foto y texto actualizado en paso 02 ("múltiples gorras").
+- Archivos: static/catalogo/img/favicon.svg, static/catalogo/js/cookies.js, static/catalogo/css/estilos.css, catalogo/{views,urls,middleware}.py, catalogo/templates/catalogo/{lista,politicas_envios,politicas_privacidad,politicas_cookies}.html, catalogo/templates/catalogo/partials/aviso_cookies.html, templates/{base,500}.html, catalogo/tests/test_catalogo_ui.py, docs/{ARQUITECTURA,BITACORA}.md.
+- Decisiones: usar `<details>`/`<summary>` nativo para FAQ y `localStorage` (`gorra_cookies_v1`) para recordar el cierre del aviso informativo sin cookies de terceros.
+- Verificación: `makemigrations --check --dry-run` limpio; `manage.py check` y `check --deploy` en `prod` 0 issues; `manage.py test` en verde.
+- Pendientes o desviaciones: `.venv` no estaba activo en el shell, se usó `.venv\Scripts\python`.
+
+
+## Refinamiento visual final y verificación de carga múltiple (2026-12-12)
+- Hecho: usada la imagen original de 1200 px solo en el Hero (`hero_imagen_url` en `GorraListView` y `width="1200" height="900"` en `lista.html`) con encuadre `center 45%` y etiqueta `DESTACADA • VER FOTOS` inferior; reducido el padding del marco crema de tarjetas (`0.25rem`) y aligerado `+ Agregar a consulta` para priorizar `Consultar`; pasado `Cómo comprar` a estilo editorial sobre blanco con líneas divisorias más finas (`1px`); integrado el ícono de WhatsApp dentro del botón principal del banner `#contacto-whatsapp` (eliminado `.gorra-whatsapp-icono`) con bordes suavizados; verificada la presencia del botón `Carga múltiple` en `admin:catalogo_gorra_changelist` con aserción en `test_admin.py`.
+- Archivos: catalogo/views.py, catalogo/templates/catalogo/lista.html, static/catalogo/css/estilos.css, catalogo/tests/{test_catalogo_ui,test_admin}.py, docs/BITACORA.md
+- Decisiones: exponer la foto de 1200 px únicamente en el Hero principal para evitar reescalado borroso manteniendo `imagen_miniatura` en las tarjetas de `.gorra-grilla`.
+- Verificación: `makemigrations --check --dry-run` limpio; `manage.py check` y `check --deploy` en `prod` 0 issues; `manage.py test` (104 pruebas) en verde; inspección visual desktop/móvil en navegador.
+- Pendientes o desviaciones: `.venv` no estaba activo en el shell, se usó `.venv\Scripts\python`.
+
+## Rediseño editorial de zona inferior y footer único (2026-12-12)
+- Hecho: rediseñada la zona inferior para eliminar duplicaciones y ruido visual: `Cómo comprar` en tira de 3 columnas con divisores finos sin cajas; `Sobre Caps Rough` (`#quienes-somos`) centrado en banda crema con compromisos en línea (sin las 3 cajitas duplicadas); `Clientes satisfechos` sin cajas grises ni monogramas `M/S/D`, usando citas serif sobre blanco; `Preguntas frecuentes` en 2 columnas con 3 preguntas operativas y primera abierta por defecto; fusión de `#contacto-whatsapp` y `<footer>` en un único cierre oscuro (`gorra-footer-cta` + `gorra-footer-grid`), mostrando Instagram/TikTok una sola vez.
+- Archivos: templates/base.html, catalogo/templates/catalogo/lista.html, static/catalogo/css/estilos.css, catalogo/tests/test_catalogo_ui.py, docs/BITACORA.md
+- Decisiones: conservar `id="contacto-whatsapp"`, títulos clave (`Toca Consultar`, `¿Tienes dudas?`, `Escríbenos por WhatsApp`) y `.gorra-boton` en enlaces del footer para mantener contratos SEO/WCAG y compatibilidad con pruebas.
+- Verificación: `makemigrations --check --dry-run` limpio; `manage.py check` y `check --deploy` en `prod` 0 issues; `manage.py test` (104 pruebas) en verde; inspección visual desktop/móvil en navegador.
+- Pendientes o desviaciones: `.venv` no estaba activo en el shell, se usó `.venv\Scripts\python`.
+
+## Alineación unificada y Cómo comprar antes del catálogo (2026-12-12)
+- Hecho: unificada la alineación izquierda y el sistema de tarjetas rectas `#f3f0ea` / `Jost` en `#quienes-somos`, `#clientes-satisfechos` y `#preguntas-frecuentes`; movida la sección `#como-comprar` arriba de `#catalogo-grilla` (y actualizado el orden del menú en `base.html`) para explicar cómo consultar antes de recorrer las gorras.
+- Archivos: templates/base.html, catalogo/templates/catalogo/lista.html, static/catalogo/css/estilos.css, catalogo/tests/test_catalogo_ui.py, docs/BITACORA.md
+- Decisiones: mantener `#como-comprar` justo debajo de la franja de garantías y antes de la regla superior del catálogo, ajustando las divisiones de slicing en `test_catalogo_ui.py`.
+- Verificación: `makemigrations --check --dry-run`, `manage.py check`, `check --deploy` en `prod` y `manage.py test` (104 pruebas) en verde; inspección visual desktop/móvil en navegador.
+- Pendientes o desviaciones: `.venv` no estaba activo en el shell, se usó `.venv\Scripts\python`.
+
+## Paginación a 16 (2 páginas para 30 gorras), Cómo comprar en banda crema y garantías en Sobre Caps Rough (2026-12-12)
+- Hecho: subido `GORRAS_POR_PAGINA = 16` en `catalogo/views.py` para cubrir 30 gorras en exactamente 2 pantallas (16 y 14); convertida `#como-comprar` en banda crema completa justo debajo del Hero; movidas las 3 garantías (`Compra Segura`, `Atención en menos de 24 horas`, `Calidad Garantizada`) al bloque derecho de `#quienes-somos` debajo de `#clientes-satisfechos`; acortado el botón de tarjeta a `+ A consulta` para caber en 1 línea móvil; ocultados botones flotantes durante `body.gorra-sin-scroll` y compactado el header móvil + ancho de lectura del FAQ.
+- Archivos: catalogo/views.py, templates/base.html, catalogo/templates/catalogo/{lista.html,partials/modal_carrito.html}, static/catalogo/{css/estilos.css,js/carrito.js}, catalogo/tests/test_catalogo_ui.py, docs/BITACORA.md
+- Decisiones: `16` por página mantiene 4 filas completas de 4 en escritorio y filas pares de 2 en móvil en página 1 sin dejar huecos impares.
+- Verificación: `makemigrations --check --dry-run`, `manage.py check`, `check --deploy` en `prod` y `manage.py test` en verde; inspección visual desktop/móvil en navegador.
+- Pendientes o desviaciones: `.venv` no estaba activo en el shell, se usó `.venv\Scripts\python`.
+
+## Paleta crema mate más oscura sin rojo (2026-12-15)
+- Hecho: eliminados los blancos puros (`#ffffff`) de las variables y aplicado sistema de colores crema mate tostado, arena, bronce antiguo y espresso oscuro en `static/catalogo/css/estilos.css` (sin rojo): `--color-fondo: #d9ccb8`, `--color-superficie: #cfc0a8`, `--color-crema-header: #c6b59b`, `--color-oscuro: #1f1813`, `--color-primario: #1b1410`, `--color-dorado: #5c3d0e`, `--color-texto-secundario: #45382c`, `--color-texto-invertido: #efe6d6`, `--color-borde: #ae9c82`, `--color-whatsapp: #0b6331`, marco de fotos `#c1b096`, dorado de footer `#d4aa5c`, filo bronce de `3px` en tarjetas de clientes y sombras cálidas suaves; degradados del Hero sincronizados con `rgba(31, 24, 19, ...)`.
+- Archivos: static/catalogo/css/estilos.css, docs/BITACORA.md
+- Decisiones: todos los pares de color cumplen WCAG AA >= 4.5:1 (mínimo `4.92:1` entre `--color-dorado` y `--color-crema-header`).
+- Verificación: `makemigrations --check --dry-run` limpio; `manage.py check` y `check --deploy` en `prod` 0 issues; `manage.py test` (104 pruebas) en verde; captura completa `paleta_crema_oscura.png` verificada.
+- Pendientes o desviaciones: `.venv` no estaba activo en el shell, se usó `.venv\Scripts\python`.
+
+## Páginas /nosotros/ y /preguntas-frecuentes/ con fotos de catálogo y separación de bandas (2026-12-15)
+- Hecho: añadida vista `PaginaConMuestraView` (1 consulta SQL) y rutas `/nosotros/` (historia, 3 garantías y galería de hasta 3 gorras) y `/preguntas-frecuentes/` (4 preguntas + foto lateral y acceso directo a WhatsApp), protegidas en `RateLimitMiddleware`; simplificada la portada `/` (Hero → Cómo comprar en taupe `#c2b095` → Catálogo arena `#d9ccb8` → Clientes satisfechos en banda espresso `#261e18` → Footer `#17120e`); actualizados enlaces del footer y `?v=20261215b` en `base.html`/`500.html` para evitar caché vieja de CSS en VS Code y vistas previas.
+- Archivos: catalogo/{views,urls,middleware}.py, catalogo/templates/catalogo/{lista,nosotros,preguntas_frecuentes}.html, templates/{base,500}.html, static/catalogo/css/estilos.css, catalogo/tests/test_catalogo_ui.py, docs/BITACORA.md
+- Decisiones: mantener 0 consultas en políticas puras y 3 consultas constantes en portada; no relajar `connect-src 'self'` de CSP por el aviso del `.map` de Bootstrap en DevTools.
+- Verificación: `makemigrations --check --dry-run`, `manage.py check`, `check --deploy` en `prod` y `manage.py test` (105 pruebas) en verde; capturas visuales verificadas.
+- Pendientes o desviaciones: `.venv` no estaba activo en el shell, se usó `.venv\Scripts\python`.
+
+## Subida múltiple de fotos adicionales por gorra en Admin (2026-12-15)
+- Hecho: añadida ruta `<object_id>/subir-fotos/` (`GorraAdmin.subir_fotos_view` y `_cargar_foto_extra`), plantilla `change_form.html` con botón **Subir varias fotos** en la edición de cada gorra y formulario `subir_fotos.html` reutilizando `carga_multiple.js` (anti-doble envío y límite `CARGA_MULTIPLE_MAX_ARCHIVOS`), guardando fotos adicionales en orden correlativo y optimizadas en WebP sin EXIF; añadidas 3 pruebas en `SubirFotosExtraMultipleTests`.
+- Archivos: catalogo/admin.py, catalogo/templates/admin/catalogo/gorra/{change_form,subir_fotos}.html, catalogo/tests/test_admin.py, docs/BITACORA.md
+- Decisiones: reutilizar el mismo flujo transaccional de `ImagenGorra`, `carga_multiple.js` y `CARGA_MULTIPLE_MAX_ARCHIVOS` sin migraciones ni dependencias nuevas; mantener `ImagenGorraInline` para reordenar o borrar fotos individuales.
+- Verificación: `makemigrations --check --dry-run`, `manage.py check`, `check --deploy` en `prod` y `manage.py test` (108 pruebas) en verde.
+- Pendientes o desviaciones: `.venv` no estaba activo en el shell, se usó `.venv\Scripts\python`.
+
+## Optimización LCP/CLS con fuentes locales y corrección ARIA WCAG 2.5.3 (2026-12-15)
+- Hecho: autoalojadas las fuentes Latin WOFF2 (`jost-latin.woff2`, `cormorant-garamond-italic.woff2`) en `static/catalogo/fonts/` y declaradas en `static/catalogo/css/fuentes.css` con `font-display: optional`; reemplazado el CSS externo bloqueante de Google Fonts en `templates/base.html` por `<link rel="preload" as="font">` locales y `<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>`; restringida `SECURE_CSP` (`style-src` y `font-src`) sin orígenes de Google Fonts en `config/settings/base.py`; corregido `aria-label` de Hero y botones `.gorra-card-carrito` en `lista.html` y `carrito.js` para cumplir WCAG 2.1 SC 2.5.3 (`label-content-name-mismatch`).
+- Archivos: static/catalogo/css/fuentes.css, static/catalogo/fonts/*, templates/base.html, config/settings/base.py, catalogo/templates/catalogo/lista.html, static/catalogo/js/carrito.js, catalogo/tests/test_catalogo_ui.py, docs/BITACORA.md
+- Decisiones: servir subconjunto Latin WOFF2 localmente con `font-display: optional` y `preload` elimina la espera externa de ~3.6 s y los saltos de fuente (`CLS`); `Bootstrap CDN` se conserva por contrato SRI de `CatalogoEstaticosTests`.
+- Verificación: `manage.py test`, nueva traza en frío `performance_start_trace` y auditoría `lighthouse_audit` en Edge DevTools MCP verificadas.
+- Pendientes o desviaciones: `.venv` no estaba activo en el shell, se usó `.venv\Scripts\python`.
+
+## Auditoría de documentación previa a GitHub (2026-12-15)
+- Hecho: actualizados `README.md` (comandos PowerShell/Unix, enlaces a `docs/` y recordatorio de `.gitignore`), `docs/OPERACION.md` (`ADMIN_URL` en producción y flujo **Subir varias fotos**), y añadidas en `docs/ARQUITECTURA.md` las decisiones vigentes de 2026-12-15 (paginación 16, páginas `/nosotros/` y `/preguntas-frecuentes/`, subida múltiple de fotos extra, fuentes WOFF2 locales y WCAG 2.5.3).
+- Archivos: README.md, docs/OPERACION.md, docs/ARQUITECTURA.md, docs/BITACORA.md
+- Decisiones: preservar intactas las entradas históricas de `ARQUITECTURA.md` y `BITACORA.md` conforme a `REGLAS.MD`.
+- Verificación: revisión cruzada contra `config/settings/prod.py`, `.env.example`, `.gitignore`, `catalogo/admin.py` y `git status` (sin `.env`, `db.sqlite3` ni `media/` rastreados); solo cambios de documentación.
+- Pendientes o desviaciones: el commit y push a GitHub los ejecuta el usuario; no existen secretos en el historial local.

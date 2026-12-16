@@ -1,0 +1,31 @@
+<button type="button" id="gorra-carrito-flotante" class="gorra-boton gorra-boton-cta gorra-carrito-flotante" aria-label="Ver carrito de consulta múltiple" hidden>
+  <span>Mi consulta (</span><span id="gorra-carrito-contador-flotante">0</span><span>)</span>
+  <span aria-hidden="true">&#8250;</span>
+</button>
+
+<div id="gorra-carrito-modal" class="gorra-modal gorra-carrito-modal" role="dialog" aria-modal="true" aria-labelledby="gorra-carrito-titulo" data-whatsapp-base="{{ whatsapp_base_url|default:'https://wa.me/' }}" hidden>
+  <div class="gorra-modal-dialogo gorra-carrito-dialogo">
+    <button type="button" class="gorra-boton gorra-modal-cerrar gorra-carrito-cerrar" aria-label="Cerrar carrito de consulta">&times;</button>
+    <div class="gorra-carrito-cabecera">
+      <p class="gorra-seccion-subtitulo">CONSULTA MÚLTIPLE</p>
+      <h2 id="gorra-carrito-titulo" class="gorra-seccion-titulo gorra-carrito-titulo">GORRAS SELECCIONADAS</h2>
+    </div>
+    <p id="gorra-carrito-vacio" class="gorra-carrito-vacio">Aún no has agregado gorras a tu consulta. Usa el botón «+ Agregar a consulta» en las gorras que te gusten.</p>
+    <ul id="gorra-carrito-lista" class="gorra-carrito-lista" aria-label="Gorras en tu consulta" hidden></ul>
+    <div id="gorra-carrito-resumen" class="gorra-carrito-resumen" hidden>
+      <div class="gorra-carrito-totales">
+        <span id="gorra-carrito-cantidad" class="gorra-carrito-cantidad">0 gorras</span>
+        <span id="gorra-carrito-total" class="gorra-carrito-total">$0 CLP</span>
+      </div>
+      <div class="gorra-carrito-acciones">
+        <button type="button" id="gorra-carrito-vaciar" class="gorra-boton gorra-carrito-vaciar">Vaciar</button>
+        <a id="gorra-carrito-whatsapp" href="{{ whatsapp_base_url|default:'https://wa.me/' }}" target="_blank" rel="noopener noreferrer" class="gorra-boton gorra-boton-cta gorra-carrito-enviar">
+          <span>Consultar todas por WhatsApp</span>
+          <span aria-hidden="true">&#8250;</span>
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="gorra-carrito-toast" class="gorra-toast" role="status" aria-live="polite" hidden></div>

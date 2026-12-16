@@ -1,0 +1,28 @@
+{% extends "admin/base_site.html" %}
+{% load static %}
+{% block breadcrumbs %}
+<div class="breadcrumbs">
+  <a href="{% url 'admin:index' %}">Inicio</a> &rsaquo;
+  <a href="{% url 'admin:catalogo_gorra_changelist' %}">Gorras</a> &rsaquo;
+  <a href="{% url 'admin:catalogo_gorra_change' gorra.pk %}">{{ gorra.nombre }}</a> &rsaquo; Subir varias fotos
+</div>
+{% endblock %}
+{% block content %}
+<form id="carga-multiple-form" method="post" enctype="multipart/form-data" data-max-archivos="{{ maximo }}">
+  {% csrf_token %}
+  <p>
+    Elige hasta {{ maximo }} fotos adicionales para <strong>{{ gorra.nombre }}</strong>
+    ({{ formatos_texto|default:"JPG, PNG o WEBP" }}, máximo {{ peso_maximo_mb|default:"10" }} MB cada una).
+    Se agregarán en orden a la galería de esta gorra y se optimizarán automáticamente en WebP sin metadatos EXIF.
+  </p>
+  <p>
+    <label for="id_archivos">Seleccionar imágenes adicionales:</label>
+    <input id="id_archivos" type="file" name="archivos" multiple required accept=".jpg,.jpeg,.png,.webp">
+  </p>
+  <p>
+    <input id="carga-multiple-submit" type="submit" value="Subir fotos a esta gorra" class="default">
+    <a href="{% url 'admin:catalogo_gorra_change' gorra.pk %}" class="button cancel-link">Volver a la gorra</a>
+  </p>
+</form>
+<script src="{% static 'catalogo/js/carga_multiple.js' %}" defer></script>
+{% endblock %}

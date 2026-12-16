@@ -4,6 +4,6 @@
   <div class="container py-4 gorra-contenedor">
     <h1 class="gorra-titulo">No encontramos esa página</h1>
     <p>Es posible que el enlace esté desactualizado o que la página ya no exista.</p>
-    <p><a class="gorra-boton" href="/">Volver al catálogo</a></p>
+    <p><a class="gorra-boton" href="{% url 'catalogo:lista' %}">Volver al catálogo</a></p>
   </div>
 {% endblock %}

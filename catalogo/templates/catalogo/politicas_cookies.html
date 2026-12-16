@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Política de cookies — Caps Rough{% endblock %}
+{% block meta_description %}Detalle del almacenamiento local y cookies técnicas utilizadas en Caps Rough.{% endblock %}
+{% block content %}
+  <article class="container py-5 gorra-politica">
+    <header class="gorra-politica-cabecera">
+      <p class="gorra-seccion-subtitulo">
+        <span class="gorra-linea-decorativa" aria-hidden="true"></span>
+        <span>ALMACENAMIENTO Y COOKIES</span>
+      </p>
+      <h1 class="gorra-titulo">Política de <span class="gorra-texto-acento">cookies</span></h1>
+      <p class="gorra-politica-bajada">Este catálogo respeta tu privacidad: no usamos cookies publicitarias ni rastreadores de terceros.</p>
+    </header>
+
+    <div class="gorra-politica-cuerpo">
+      <section class="gorra-politica-bloque">
+        <h2 class="gorra-politica-titulo">1. Qué guarda tu navegador</h2>
+        <div class="gorra-politica-tabla-wrap">
+          <table class="gorra-politica-tabla">
+            <thead>
+              <tr>
+                <th scope="col">Nombre</th>
+                <th scope="col">Tipo</th>
+                <th scope="col">Finalidad</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>gorra_carrito_v1</code></td>
+                <td>Almacenamiento local</td>
+                <td>Recordar las gorras que agregaste a «Mi consulta» entre páginas sin crear sesión.</td>
+              </tr>
+              <tr>
+                <td><code>gorra_cookies_v1</code></td>
+                <td>Almacenamiento local</td>
+                <td>Recordar que ya cerraste el aviso informativo inferior.</td>
+              </tr>
+              <tr>
+                <td><code>csrftoken</code> / <code>sessionid</code></td>
+                <td>Cookie técnica</td>
+                <td>Estrictamente necesaria para seguridad y acceso exclusivo de administración.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="gorra-politica-bloque">
+        <h2 class="gorra-politica-titulo">2. Cómo desactivar o borrar datos</h2>
+        <p>Puedes vaciar tu consulta desde el propio botón «Vaciar» dentro de «Mi consulta» o borrar los datos del sitio en cualquier momento desde la configuración de privacidad de tu navegador.</p>
+      </section>
+    </div>
+
+    <div class="gorra-politica-pie">
+      <a href="{% url 'catalogo:lista' %}" class="gorra-boton gorra-boton-cta">Volver al catálogo</a>
+      <a href="{% url 'catalogo:politica_privacidad' %}" class="gorra-boton">Ver privacidad</a>
+    </div>
+  </article>
+{% endblock %}

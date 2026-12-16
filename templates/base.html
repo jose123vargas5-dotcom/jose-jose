@@ -4,31 +4,47 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <!-- [EDITAR TÍTULO DE LA PESTAÑA DEL NAVEGADOR] -->
   <title>{% block title %}Catálogo de gorras{% endblock %}</title>
+  <meta name="description" content="{% block meta_description %}Catálogo de gorras Caps Rough con estilo urbano, acabados de primera y atención directa por WhatsApp.{% endblock %}">
+  {% if canonical_url %}
+    <link rel="canonical" href="{{ canonical_url }}">
+    <meta property="og:url" content="{{ canonical_url }}">
+  {% endif %}
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="es_CL">
+  <meta property="og:site_name" content="Caps Rough">
+  <meta property="og:title" content="{% block og_title %}Catálogo de gorras — Caps Rough{% endblock %}">
+  <meta property="og:description" content="{% block og_description %}Encuentra tu gorra favorita con estilo urbano, acabados de primera y atención directa por WhatsApp.{% endblock %}">
+  {% if og_image_url %}
+    <meta property="og:image" content="{{ og_image_url }}">
+  {% endif %}
+  <link rel="icon" type="image/svg+xml" href="{% static 'catalogo/img/favicon.svg' %}">
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="preload" as="font" type="font/woff2" href="{% static 'catalogo/fonts/jost-latin.woff2' %}" crossorigin>
+  <link rel="preload" as="font" type="font/woff2" href="{% static 'catalogo/fonts/cormorant-garamond-italic.woff2' %}" crossorigin>
+  <link rel="stylesheet" href="{% static 'catalogo/css/fuentes.css' %}">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX" crossorigin="anonymous">
-  <link rel="stylesheet" href="{% static 'catalogo/css/estilos.css' %}">
+  <link rel="stylesheet" href="{% static 'catalogo/css/estilos.css' %}?v=20261215f">
   {% block extra_head %}{% endblock %}
 </head>
 <body>
-  <!-- [SECCIÓN 1: HEADER / BARRA SUPERIOR — MARCA "CAPS ROUGH" Y MENÚ] -->
   <header class="gorra-topbar">
     <div class="container gorra-topbar-inner">
-      <!-- [EDITAR NOMBRE DE LA MARCA EN EL HEADER] -->
-      <a href="/" class="gorra-boton gorra-marca" aria-label="Caps Rough Inicio">
-        <svg class="gorra-marca-icono" viewBox="0 0 36 24" aria-hidden="true">
-          <path d="M4 16c0-6.5 5.5-11 13-11s13 4.5 13 11H4zm26 2H2c-1.1 0-2 .9-2 2h34c0-1.1-.9-2-4-2z" fill="currentColor"/>
-        </svg>
-        <span class="gorra-marca-texto">CAPS <span class="gorra-texto-acento">ROUGH</span></span>
+      <a href="{% url 'catalogo:lista' %}" class="gorra-boton gorra-marca" aria-label="Caps Rough Inicio">
+        {% include "partials/marca_logo.html" %}
       </a>
 
-      <!-- [EDITAR ENLACES DEL MENÚ SUPERIOR] -->
-      <div class="gorra-topbar-menu" role="navigation" aria-label="Menú principal">
-        <a href="/" class="gorra-boton gorra-nav-enlace gorra-nav-activo">Inicio</a>
-        <a href="#catalogo-grilla" class="gorra-boton gorra-nav-enlace">Catálogo</a>
-        <a href="#como-comprar" class="gorra-boton gorra-nav-enlace">Cómo comprar</a>
-        <a href="#contacto-whatsapp" class="gorra-boton gorra-nav-enlace">Contacto</a>
-      </div>
+      <nav class="gorra-topbar-menu" aria-label="Menú principal">
+        <a href="{% url 'catalogo:lista' %}" class="gorra-boton gorra-nav-enlace">Inicio</a>
+        <a href="{% url 'catalogo:lista' %}#como-comprar" class="gorra-boton gorra-nav-enlace">Cómo comprar</a>
+        <a href="{% url 'catalogo:lista' %}#catalogo-grilla" class="gorra-boton gorra-nav-enlace">Catálogo</a>
+        {% if clientes_satisfechos %}
+          <a href="{% url 'catalogo:lista' %}#clientes-satisfechos" class="gorra-boton gorra-nav-enlace" aria-label="Clientes satisfechos">Clientes</a>
+        {% endif %}
+        <a href="{% url 'catalogo:nosotros' %}" class="gorra-boton gorra-nav-enlace">Quiénes somos</a>
+        <a href="{% url 'catalogo:politica_envios' %}" class="gorra-boton gorra-nav-enlace">Política de devolución</a>
+        <a href="{% url 'catalogo:lista' %}#contacto-whatsapp" class="gorra-boton gorra-nav-enlace">Contacto</a>
+      </nav>
     </div>
   </header>
 
@@ -40,34 +56,85 @@
     </div>
   {% endif %}
 
-  <!-- [CONTENIDO PRINCIPAL DE CADA PÁGINA (lista.html, 404.html)] -->
   <main>
     {% block content %}{% endblock %}
   </main>
 
-  <!-- [SECCIÓN 7: FOOTER / PIE DE PÁGINA — MISMA MARCA "CAPS ROUGH"] -->
-  <footer class="gorra-footer">
+  <footer id="contacto-whatsapp" class="gorra-footer">
     <div class="container">
-      <div class="gorra-footer-superior">
-        <!-- [EDITAR NOMBRE DE LA MARCA EN EL FOOTER] -->
-        <a href="/" class="gorra-boton gorra-marca" aria-label="Caps Rough">
-          <svg class="gorra-marca-icono" viewBox="0 0 36 24" aria-hidden="true">
-            <path d="M4 16c0-6.5 5.5-11 13-11s13 4.5 13 11H4zm26 2H2c-1.1 0-2 .9-2 2h34c0-1.1-.9-2-4-2z" fill="currentColor"/>
-          </svg>
-          <span class="gorra-marca-texto">CAPS <span class="gorra-texto-acento">ROUGH</span></span>
-        </a>
-        <div class="gorra-footer-enlaces">
-          <a href="/" class="gorra-boton gorra-nav-enlace">Inicio</a>
-          <a href="#catalogo-grilla" class="gorra-boton gorra-nav-enlace">Catálogo</a>
-          <a href="#como-comprar" class="gorra-boton gorra-nav-enlace">Cómo comprar</a>
-          <a href="#contacto-whatsapp" class="gorra-boton gorra-nav-enlace">Contacto</a>
+      <div class="gorra-footer-cta">
+        <div class="gorra-footer-cta-texto">
+          <h2 class="gorra-footer-cta-titulo">¿Tienes dudas?</h2>
+          <p class="gorra-footer-cta-subtitulo">Escríbenos directo y te ayudamos en menos de 24 horas.</p>
+        </div>
+        <div class="gorra-footer-acciones">
+          <a href="{{ whatsapp_base_url|default:'https://wa.me/' }}?text=Hola%2C%20quiero%20consultar%20por%20el%20cat%C3%A1logo%20de%20gorras" target="_blank" rel="noopener noreferrer" class="gorra-boton gorra-boton-cta gorra-footer-whatsapp">
+            {% include "catalogo/partials/icono_whatsapp.html" %}
+            <span>Escríbenos por WhatsApp</span>
+            <span aria-hidden="true">&#8250;</span>
+          </a>
+          {% if instagram_url %}
+            <a href="{{ instagram_url }}" target="_blank" rel="noopener noreferrer" class="gorra-boton gorra-footer-red" aria-label="Síguenos en Instagram">
+              {% include "partials/icono_red_social.html" with rede="instagram" %}
+              <span>Instagram</span>
+            </a>
+          {% endif %}
+          {% if tiktok_url %}
+            <a href="{{ tiktok_url }}" target="_blank" rel="noopener noreferrer" class="gorra-boton gorra-footer-red" aria-label="Síguenos en TikTok">
+              {% include "partials/icono_red_social.html" with rede="tiktok" %}
+              <span>TikTok</span>
+            </a>
+          {% endif %}
         </div>
       </div>
+
+      <div class="gorra-footer-grid">
+        <div class="gorra-footer-marca-col">
+          <a href="{% url 'catalogo:lista' %}" class="gorra-boton gorra-marca" aria-label="Caps Rough">
+            {% include "partials/marca_logo.html" %}
+          </a>
+          <p class="gorra-footer-lema">Gorras urbanas seleccionadas con acabados de primera y atención directa en todo Chile.</p>
+        </div>
+
+        <div class="gorra-footer-col">
+          <h2 class="gorra-footer-titulo">Información</h2>
+          <ul class="gorra-footer-lista">
+            <li><a href="{% url 'catalogo:nosotros' %}" class="gorra-boton gorra-footer-enlace">Quiénes somos</a></li>
+            <li><a href="{% url 'catalogo:preguntas_frecuentes' %}" class="gorra-boton gorra-footer-enlace">Preguntas frecuentes</a></li>
+            <li><a href="{% url 'catalogo:politica_envios' %}" class="gorra-boton gorra-footer-enlace">Envíos y cambios</a></li>
+            <li><a href="{% url 'catalogo:politica_privacidad' %}" class="gorra-boton gorra-footer-enlace">Política de privacidad</a></li>
+            <li><a href="{% url 'catalogo:politica_cookies' %}" class="gorra-boton gorra-footer-enlace">Política de cookies</a></li>
+          </ul>
+        </div>
+
+        <div class="gorra-footer-col">
+          <h2 class="gorra-footer-titulo">Atención</h2>
+          <ul class="gorra-footer-lista">
+            <li>
+              <a href="{{ whatsapp_base_url|default:'https://wa.me/' }}?text=Hola%2C%20quiero%20consultar%20por%20el%20cat%C3%A1logo%20de%20gorras" target="_blank" rel="noopener noreferrer" class="gorra-boton gorra-footer-enlace">
+                WhatsApp directo
+              </a>
+            </li>
+          </ul>
+          <p class="gorra-footer-dato">Respuesta en menos de 24 horas</p>
+          <p class="gorra-footer-dato">Despachos a todo Chile</p>
+        </div>
+      </div>
+
       <div class="gorra-footer-copy">
-        <!-- [EDITAR TEXTO DE COPYRIGHT DEL FOOTER] -->
         <p class="gorra-footer-copy-texto">&copy; 2026 Caps Rough. Todos los derechos reservados.</p>
       </div>
     </div>
   </footer>
+
+  <button type="button" id="gorra-subir" class="gorra-boton gorra-subir" aria-label="Volver al inicio" title="Volver al inicio" hidden>
+    <svg class="gorra-icono-svg" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M12 5l-7 7 1.4 1.4L11 8.8V19h2V8.8l4.6 4.6L19 12l-7-7z" fill="currentColor"/>
+    </svg>
+  </button>
+
+  {% include "catalogo/partials/aviso_cookies.html" %}
+  <script src="{% static 'catalogo/js/cookies.js' %}" defer></script>
+  <script src="{% static 'catalogo/js/subir.js' %}" defer></script>
 </body>
 </html>

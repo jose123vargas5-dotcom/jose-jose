@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Preguntas frecuentes — Caps Rough{% endblock %}
+{% block meta_description %}Resuelve tus dudas sobre envíos a regiones, medios de pago, cambios y consultas múltiples en Caps Rough.{% endblock %}
+{% block content %}
+  <article class="container py-5 gorra-info-pagina">
+    <header class="gorra-politica-cabecera">
+      <p class="gorra-seccion-subtitulo">
+        <span class="gorra-linea-decorativa" aria-hidden="true"></span>
+        <span>INFORMACIÓN ÚTIL</span>
+      </p>
+      <h1 class="gorra-titulo">Preguntas <span class="gorra-texto-acento">frecuentes</span></h1>
+      <p class="gorra-politica-bajada">Lo esencial sobre envíos, medios de pago, cambios y consultas por múltiples gorras antes de escribirnos.</p>
+    </header>
+
+    <div class="gorra-faq-pagina-grid">
+      <div class="gorra-faq-lista">
+        <details class="gorra-faq-item" open>
+          <summary class="gorra-faq-pregunta">¿Hacen envíos a regiones y cuánto demoran?</summary>
+          <p class="gorra-faq-respuesta">Sí, enviamos a todo Chile mediante Starken, Chilexpress o Blue Express dentro de 24 a 48 horas hábiles tras confirmar tu pedido.</p>
+        </details>
+        <details class="gorra-faq-item">
+          <summary class="gorra-faq-pregunta">¿Qué medios de pago aceptan?</summary>
+          <p class="gorra-faq-respuesta">Coordinamos el pago directamente por WhatsApp (transferencia electrónica y otros medios disponibles al confirmar stock).</p>
+        </details>
+        <details class="gorra-faq-item">
+          <summary class="gorra-faq-pregunta">¿Cómo puedo consultar por varias gorras a la vez?</summary>
+          <p class="gorra-faq-respuesta">Pulsa «Añadir a mi consulta» en cada gorra que te interese y luego abre «Mi consulta» para enviarlas todas juntas en un único mensaje de WhatsApp.</p>
+        </details>
+        <details class="gorra-faq-item">
+          <summary class="gorra-faq-pregunta">¿Tienen cambios o garantía?</summary>
+          <p class="gorra-faq-respuesta">Sí, tienes hasta 10 días corridos para solicitar cambio con la gorra sin uso y con sus etiquetas originales. Revisa el detalle en Envíos y cambios.</p>
+        </details>
+      </div>
+
+      {% if gorras_muestra %}
+        {% with muestra=gorras_muestra.0 %}
+          <aside class="gorra-faq-lado" aria-label="Modelo destacado del catálogo">
+            <div class="gorra-info-marco">
+              <img
+                src="{{ muestra.url_miniatura_segura }}"
+                class="gorra-info-img"
+                alt="{{ muestra.nombre }}"
+                width="400"
+                height="400"
+                loading="lazy"
+                decoding="async"
+              >
+            </div>
+            <p class="gorra-faq-lado-texto">¿Aún tienes dudas sobre algún modelo o despacho? Te respondemos en menos de 24 horas.</p>
+            <a href="{{ whatsapp_base_url|default:'https://wa.me/' }}?text=Hola%2C%20tengo%20una%20consulta%20sobre%20el%20cat%C3%A1logo%20de%20gorras" target="_blank" rel="noopener noreferrer" class="gorra-boton gorra-boton-cta gorra-faq-lado-boton">Escribir por WhatsApp</a>
+          </aside>
+        {% endwith %}
+      {% endif %}
+    </div>
+
+    <div class="gorra-politica-pie">
+      <a href="{% url 'catalogo:lista' %}" class="gorra-boton gorra-boton-cta">Volver al catálogo</a>
+      <a href="{% url 'catalogo:politica_envios' %}" class="gorra-boton">Ver envíos y cambios</a>
+    </div>
+  </article>
+{% endblock %}

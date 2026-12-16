@@ -1,4 +1,5 @@
 {% extends "admin/base_site.html" %}
+{% load static %}
 {% block breadcrumbs %}
 <div class="breadcrumbs">
   <a href="{% url 'admin:index' %}">Inicio</a> &rsaquo;
@@ -6,11 +7,14 @@
 </div>
 {% endblock %}
 {% block content %}
-<form method="post" enctype="multipart/form-data">
+<form id="carga-multiple-form" method="post" enctype="multipart/form-data" data-max-archivos="{{ maximo }}">
   {% csrf_token %}
-  <p>Elige hasta {{ maximo }} fotos (JPG, PNG o WEBP). Cada una crea una gorra <strong>inactiva</strong> con precio 0; luego puedes editar el nombre y el precio desde la lista.</p>
-  <p><input type="file" name="archivos" multiple required accept=".jpg,.jpeg,.png,.webp"></p>
-  <p><input type="submit" value="Cargar fotos" class="default"></p>
+  <p>Elige hasta {{ maximo }} fotos ({{ formatos_texto|default:"JPG, PNG o WEBP" }}, máximo {{ peso_maximo_mb|default:"10" }} MB cada una). Cada una crea una gorra <strong>inactiva</strong> con precio 0; luego puedes editar el nombre y el precio desde la lista.</p>
+  <p>
+    <label for="id_archivos">Seleccionar imágenes:</label>
+    <input id="id_archivos" type="file" name="archivos" multiple required accept=".jpg,.jpeg,.png,.webp">
+  </p>
+  <p><input id="carga-multiple-submit" type="submit" value="Cargar fotos" class="default"></p>
 </form>
+<script src="{% static 'catalogo/js/carga_multiple.js' %}" defer></script>
 {% endblock %}
-

@@ -1,0 +1,10 @@
+{% extends "admin/change_form.html" %}
+{% load admin_urls %}
+{% block object-tools-items %}
+  {% if original and original.pk and has_change_permission %}
+    <li>
+      <a href="{% url 'admin:catalogo_gorra_subir_fotos' original.pk %}" class="addlink">Subir varias fotos</a>
+    </li>
+  {% endif %}
+  {{ block.super }}
+{% endblock %}

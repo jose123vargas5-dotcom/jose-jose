@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Envíos y cambios — Caps Rough{% endblock %}
+{% block meta_description %}Condiciones de despacho, entregas, cambios y garantía en el catálogo de gorras Caps Rough.{% endblock %}
+{% block content %}
+  <article class="container py-5 gorra-politica">
+    <header class="gorra-politica-cabecera">
+      <p class="gorra-seccion-subtitulo">
+        <span class="gorra-linea-decorativa" aria-hidden="true"></span>
+        <span>INFORMACIÓN DE COMPRA</span>
+      </p>
+      <h1 class="gorra-titulo">Envíos y <span class="gorra-texto-acento">cambios</span></h1>
+      <p class="gorra-politica-bajada">Despachamos a todo Chile y coordinamos cada entrega directamente contigo antes de confirmar el pago.</p>
+    </header>
+
+    <div class="gorra-politica-cuerpo">
+      <section class="gorra-politica-bloque">
+        <h2 class="gorra-politica-titulo">1. Despachos y entregas</h2>
+        <p>Enviamos a regiones y dentro de Santiago mediante couriers nacionales (Starken, Chilexpress o Blue Express, según cobertura de tu comuna). También podemos coordinar entrega presencial en puntos acordados según disponibilidad.</p>
+        <p>El despacho se prepara dentro de 24 a 48 horas hábiles tras confirmar el pago y te enviamos el número de seguimiento por WhatsApp.</p>
+      </section>
+
+      <section class="gorra-politica-bloque">
+        <h2 class="gorra-politica-titulo">2. Cambios y devoluciones</h2>
+        <p>Puedes solicitar cambio por otro modelo o falla de fábrica dentro de los primeros <strong>10 días corridos</strong> desde que recibes tu pedido. La gorra debe estar sin uso, limpia y conservar su visera, etiquetas y stickers originales en buen estado.</p>
+        <p>Si el cambio se debe a una falla de origen o error nuestro en el envío, cubrimos el costo de despacho. Si es por preferencia de modelo, el envío corre por cuenta del comprador.</p>
+      </section>
+
+      <section class="gorra-politica-bloque">
+        <h2 class="gorra-politica-titulo">3. Cómo iniciar una solicitud</h2>
+        <p>Escríbenos directamente por WhatsApp indicando el código de la gorra y una foto del estado actual para darte una solución rápida.</p>
+      </section>
+    </div>
+
+    <div class="gorra-politica-pie">
+      <a href="{% url 'catalogo:lista' %}" class="gorra-boton gorra-boton-cta">Volver al catálogo</a>
+      <a href="{{ whatsapp_base_url|default:'https://wa.me/' }}?text=Hola%2C%20tengo%20una%20consulta%20sobre%20env%C3%ADos%20o%20cambios" target="_blank" rel="noopener noreferrer" class="gorra-boton">Consultar por WhatsApp</a>
+    </div>
+  </article>
+{% endblock %}

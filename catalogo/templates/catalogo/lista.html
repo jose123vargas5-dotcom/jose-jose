@@ -2,79 +2,81 @@
 {% load static %}
 {% block title %}Catálogo de gorras{% endblock %}
 {% block content %}
-  <!-- [SECCIÓN 2: HERO COMPACTO — PORTADA PRINCIPAL] -->
   <section class="gorra-hero">
     <div class="container gorra-hero-inner">
       <div class="gorra-hero-texto">
-        <!-- [EDITAR LEMA SUPERIOR DEL HERO] -->
         <p class="gorra-hero-kicker">
           <span class="gorra-hero-punto" aria-hidden="true"></span>
           <span>ESTILO &bull; CALIDAD &bull; ACTITUD</span>
         </p>
-        <header class="gorra-encabezado">
-          <!-- [EDITAR TÍTULO PRINCIPAL DEL HERO] -->
+        <div class="gorra-encabezado">
           <h1 class="gorra-titulo">
             <span class="gorra-hero-linea-blanca">Catálogo de</span>
             <span class="gorra-hero-linea-acento">gorras</span>
           </h1>
-        </header>
-        <!-- [EDITAR DESCRIPCIÓN CORTA DEL HERO] -->
+        </div>
         <p class="gorra-hero-bajada">Encuentra tu gorra favorita con estilo urbano, acabados de primera y atención directa por WhatsApp.</p>
         <div class="gorra-hero-acciones">
-          <a href="#catalogo-grilla" class="gorra-boton gorra-boton-cta gorra-boton-glow">
+          <a href="#catalogo-grilla" class="gorra-boton gorra-boton-cta">
             <span>Ver Catálogo</span>
             <span aria-hidden="true">&#8250;</span>
           </a>
         </div>
       </div>
       <div class="gorra-hero-visual">
-        <!-- [FOTO DEL HERO RECTA (SIN ROTACIÓN) Y CON RADIO DE 4PX] -->
-        <div class="gorra-hero-marco">
-          <span class="gorra-hero-etiqueta">DESTACADA</span>
-          {% if gorras and gorras.0.imagen_miniatura %}
-            <img src="{{ gorras.0.imagen_miniatura.url }}" class="img-fluid gorra-hero-img" alt="{{ gorras.0.nombre }}">
+        <div class="gorra-hero-marco"{% if hero_slug %} data-gorra-hero-slug="{{ hero_slug }}"{% endif %}>
+          {% if hero_slug %}
+            <button type="button" class="gorra-hero-etiqueta gorra-hero-abrir" data-gorra-hero-slug="{{ hero_slug }}" aria-label="Destacada • Ver fotos de {{ hero_imagen_alt }}">DESTACADA &bull; VER FOTOS</button>
           {% else %}
-            <img src="{% static 'catalogo/img/sin-imagen.webp' %}" class="img-fluid gorra-hero-img" alt="Gorra destacada">
+            <span class="gorra-hero-etiqueta">DESTACADA</span>
           {% endif %}
+          <img
+            src="{{ hero_imagen_url }}"
+            class="img-fluid gorra-hero-img"
+            alt="{{ hero_imagen_alt }}"
+            width="1200"
+            height="900"
+            fetchpriority="high"
+            decoding="async"
+          >
         </div>
       </div>
     </div>
   </section>
 
-  <!-- [SECCIÓN 3: FRANJA DE 3 GARANTÍAS (MEDALLONES REDONDOS)] -->
-  <section id="beneficios" class="gorra-beneficios" aria-label="Garantías de compra">
+  <section id="como-comprar" class="gorra-pasos" aria-labelledby="gorra-pasos-titulo">
     <div class="container">
-      <div class="gorra-beneficios-grilla">
-        <div class="gorra-beneficio-item">
-          <span class="gorra-beneficio-circulo" aria-hidden="true">
-            <svg class="gorra-beneficio-icono" viewBox="0 0 24 24">
-              <path d="M12 2L4 5v6c0 5.5 3.4 10.7 8 12 4.6-1.3 8-6.5 8-12V5l-8-3zm-1.2 14.2L7.4 12.8l1.4-1.4 2 2 4.4-4.4 1.4 1.4-5.8 5.8z" fill="currentColor"/>
-            </svg>
-          </span>
-          <span>Compra Segura</span>
+      <div class="gorra-pasos-cabecera">
+        <div>
+          <p class="gorra-seccion-subtitulo">
+            <span class="gorra-linea-decorativa" aria-hidden="true"></span>
+            <span>PROCESO RÁPIDO</span>
+          </p>
+          <h2 id="gorra-pasos-titulo" class="gorra-seccion-titulo">Cómo <span class="gorra-texto-acento">comprar</span></h2>
         </div>
-        <div class="gorra-beneficio-item">
-          <span class="gorra-beneficio-circulo" aria-hidden="true">
-            <svg class="gorra-beneficio-icono" viewBox="0 0 24 24">
-              <path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm1 10.4l3.3 1.9-1 1.7L11 13.5V7h2v5.4z" fill="currentColor"/>
-            </svg>
-          </span>
-          <span>Atención en menos de 24 horas</span>
+        <p class="gorra-pasos-nota">Proceso directo y sin formularios largos</p>
+      </div>
+      <div class="gorra-pasos-grilla">
+        <div class="gorra-paso-card">
+          <span class="gorra-paso-numero">01</span>
+          <h3 class="gorra-paso-titulo">Elige tu modelo</h3>
+          <p class="gorra-paso-texto">Revisa las fotos del catálogo y ubica el código de la gorra que buscas.</p>
         </div>
-        <div class="gorra-beneficio-item">
-          <span class="gorra-beneficio-circulo" aria-hidden="true">
-            <svg class="gorra-beneficio-icono" viewBox="0 0 24 24">
-              <path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1L12 2z" fill="currentColor"/>
-            </svg>
-          </span>
-          <span>Calidad Garantizada</span>
+        <div class="gorra-paso-card">
+          <span class="gorra-paso-numero">02</span>
+          <h3 class="gorra-paso-titulo">Toca Consultar</h3>
+          <p class="gorra-paso-texto">Pulsa Consultar directo por una, o usa «Añadir a mi consulta» para cotizar múltiples gorras juntas.</p>
+        </div>
+        <div class="gorra-paso-card">
+          <span class="gorra-paso-numero">03</span>
+          <h3 class="gorra-paso-titulo">Coordina tu entrega</h3>
+          <p class="gorra-paso-texto">Confirmamos disponibilidad, medio de pago y despacho a todo Chile por WhatsApp.</p>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- [SECCIÓN 4: CATÁLOGO DE GORRAS (TÍTULO + AVISO + GRILLA + PAGINACIÓN)] -->
-  <div id="catalogo-grilla" class="container py-4 gorra-contenedor">
+  <section id="catalogo-grilla" class="container py-4 gorra-contenedor" aria-label="Catálogo de gorras">
     {% if gorras %}
       <div class="gorra-seccion-cabecera">
         <p class="gorra-seccion-subtitulo">
@@ -86,29 +88,55 @@
       </div>
 
       <div class="gorra-aviso" role="note">
-        <p class="gorra-aviso-texto">Para consultar por una gorra, envíanos una captura de pantalla de la que quieres ver (o de varias, si quieres consultar por más de una)</p>
+        <p class="gorra-aviso-texto">Toca cualquier foto para ver más ángulos. Usa Consultar para una gorra o agrégala a Mi consulta para cotizar varias juntas.</p>
+        <button type="button" id="gorra-carrito-boton-aviso" class="gorra-boton gorra-carrito-abrir">
+          <span>Mi consulta</span>
+          <span id="gorra-carrito-contador-aviso" class="gorra-carrito-badge">0</span>
+        </button>
       </div>
 
-      <!-- [GRILLA DE TARJETAS: FOTO -> COD. -> PRECIO EN BLANCO -> BOTÓN CONSULTAR CON WHATSAPP PRELLENADO] -->
-      <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 row-cols-xl-4 g-3">
+      <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 row-cols-xl-4 g-3 gorra-grilla">
         {% for gorra in gorras %}
           <div class="col gorra-col">
-            <article class="card h-100 gorra-card">
+            <article
+              class="card h-100 gorra-card"
+              data-gorra-slug="{{ gorra.slug }}"
+              data-gorra-nombre="{{ gorra.nombre }}"
+              data-gorra-precio="${{ gorra.precio|floatformat:"0g" }} CLP"
+              data-gorra-precio-num="{{ gorra.precio|floatformat:"0" }}"
+              data-gorra-whatsapp="{{ whatsapp_base_url|default:'https://wa.me/' }}?text=Hola%2C%20me%20interesa%20la%20gorra%20c%C3%B3digo%20{{ gorra.nombre|urlencode }}"
+              data-gorra-fotos-url="{% url 'catalogo:gorra_fotos' gorra.slug %}"
+              data-gorra-miniatura="{{ gorra.url_miniatura_segura }}"
+            >
               <div class="ratio ratio-1x1 gorra-card-media">
-                {% if gorra.imagen_miniatura %}
-                  <img src="{{ gorra.imagen_miniatura.url }}" class="card-img-top img-fluid gorra-card-img" alt="{{ gorra.nombre }}" loading="lazy">
-                {% else %}
-                  <img src="{% static 'catalogo/img/sin-imagen.webp' %}" class="card-img-top img-fluid gorra-card-img" alt="{{ gorra.nombre }}" loading="lazy">
-                {% endif %}
+                <img
+                  src="{{ gorra.url_miniatura_segura }}"
+                  class="card-img-top img-fluid gorra-card-img"
+                  alt="{{ gorra.nombre }}"
+                  width="400"
+                  height="400"
+                  loading="lazy"
+                  decoding="async"
+                >
+                <button type="button" class="gorra-card-abrir" aria-label="Ver fotos de {{ gorra.nombre }}">
+                  {% if gorra.total_fotos > 1 %}
+                    Ver {{ gorra.total_fotos }} fotos
+                  {% else %}
+                    Ver fotos
+                  {% endif %}
+                </button>
               </div>
               <div class="card-body gorra-card-body">
-                <h2 class="card-title h5 gorra-card-titulo">{{ gorra.nombre }}</h2>
+                <h3 class="card-title h5 gorra-card-titulo">{{ gorra.nombre }}</h3>
                 <div class="gorra-card-pie">
                   <p class="card-text gorra-card-precio">${{ gorra.precio|floatformat:"0g" }} <span class="gorra-moneda">CLP</span></p>
-                  <a href="https://wa.me/?text=Hola%2C%20me%20interesa%20la%20gorra%20c%C3%B3digo%20{{ gorra.nombre|urlencode }}" class="gorra-boton gorra-card-agregar" aria-label="Consultar por {{ gorra.nombre }}">
+                  <a href="{{ whatsapp_base_url|default:'https://wa.me/' }}?text=Hola%2C%20me%20interesa%20la%20gorra%20c%C3%B3digo%20{{ gorra.nombre|urlencode }}" target="_blank" rel="noopener noreferrer" class="gorra-boton gorra-card-agregar" aria-label="Consultar por {{ gorra.nombre }}">
                     <span>Consultar</span>
                     <span aria-hidden="true">&#8250;</span>
                   </a>
+                  <button type="button" class="gorra-boton gorra-card-carrito" data-gorra-accion="carrito-toggle" aria-label="Añadir a mi consulta: {{ gorra.nombre }}">
+                    <span>Añadir a mi consulta</span>
+                  </button>
                 </div>
               </div>
             </article>
@@ -140,60 +168,61 @@
         <p class="gorra-vacio-texto">Por ahora no hay gorras disponibles. Vuelve pronto para revisar nuevos modelos.</p>
       </section>
     {% endif %}
+  </section>
 
-    <!-- [SECCIÓN 5: CÓMO COMPRAR (3 PASOS)] -->
-    <section id="como-comprar" class="gorra-pasos" aria-labelledby="gorra-pasos-titulo">
-      <div class="gorra-seccion-cabecera">
-        <p class="gorra-seccion-subtitulo">
-          <span class="gorra-linea-decorativa" aria-hidden="true"></span>
-          <span>PROCESO RÁPIDO</span>
-          <span class="gorra-linea-decorativa" aria-hidden="true"></span>
-        </p>
-        <h2 id="gorra-pasos-titulo" class="gorra-seccion-titulo">CÓMO <span class="gorra-texto-acento">COMPRAR</span></h2>
-      </div>
-      <div class="gorra-pasos-grilla">
-        <div class="gorra-paso-card">
-          <span class="gorra-paso-numero">01</span>
-          <h3 class="gorra-paso-titulo">Elige tu modelo</h3>
-          <p class="gorra-paso-texto">Revisa el catálogo y ubica la gorra que te gusta junto a su código (por ejemplo, COD. 163853).</p>
+  {% if clientes_satisfechos %}
+    <section id="clientes-satisfechos" class="gorra-clientes" aria-labelledby="gorra-clientes-titulo">
+      <div class="container">
+        <div class="gorra-bloque-cabecera">
+          <p class="gorra-seccion-subtitulo">
+            <span class="gorra-linea-decorativa" aria-hidden="true"></span>
+            <span>ENTREGAS REALES</span>
+          </p>
+          <h2 id="gorra-clientes-titulo" class="gorra-seccion-titulo">Clientes <span class="gorra-texto-acento">satisfechos</span></h2>
         </div>
-        <div class="gorra-paso-card">
-          <span class="gorra-paso-numero">02</span>
-          <h3 class="gorra-paso-titulo">Toca Consultar</h3>
-          <p class="gorra-paso-texto">Pulsa el botón Consultar de la tarjeta para abrir WhatsApp con el código listo (o envíanos captura si son varias).</p>
-        </div>
-        <div class="gorra-paso-card">
-          <span class="gorra-paso-numero">03</span>
-          <h3 class="gorra-paso-titulo">Coordina tu entrega</h3>
-          <p class="gorra-paso-texto">Te respondemos en menos de 24 horas para confirmar disponibilidad, medio de pago y entrega.</p>
+        <div class="gorra-clientes-grilla">
+          {% for cliente in clientes_satisfechos %}
+            <article class="gorra-cliente-card">
+              {% if cliente.url_foto_segura %}
+                <div class="gorra-cliente-media">
+                  <img
+                    src="{{ cliente.url_foto_segura }}"
+                    class="gorra-cliente-img"
+                    alt="Entrega a {{ cliente.nombre }}"
+                    width="400"
+                    height="400"
+                    loading="lazy"
+                    decoding="async"
+                  >
+                </div>
+              {% endif %}
+              <div class="gorra-cliente-cuerpo">
+                <div class="gorra-cliente-estrellas" aria-hidden="true">
+                  <svg class="gorra-cliente-estrella" viewBox="0 0 24 24"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1L12 2z" fill="currentColor"/></svg>
+                  <svg class="gorra-cliente-estrella" viewBox="0 0 24 24"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1L12 2z" fill="currentColor"/></svg>
+                  <svg class="gorra-cliente-estrella" viewBox="0 0 24 24"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1L12 2z" fill="currentColor"/></svg>
+                  <svg class="gorra-cliente-estrella" viewBox="0 0 24 24"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1L12 2z" fill="currentColor"/></svg>
+                  <svg class="gorra-cliente-estrella" viewBox="0 0 24 24"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1L12 2z" fill="currentColor"/></svg>
+                </div>
+                <blockquote class="gorra-cliente-texto">“{{ cliente.comentario }}”</blockquote>
+                <p class="gorra-cliente-autor">{{ cliente.nombre }}{% if cliente.ciudad %} <span class="gorra-cliente-ciudad">&bull; {{ cliente.ciudad }}</span>{% endif %}</p>
+              </div>
+            </article>
+          {% endfor %}
         </div>
       </div>
     </section>
+  {% endif %}
 
-    <!-- [SECCIÓN 6: BANNER DE CONTACTO / WHATSAPP] -->
-    <section id="contacto-whatsapp" class="gorra-dudas" aria-label="Contacto por WhatsApp">
-      <div class="gorra-dudas-texto">
-        <h2 class="gorra-dudas-titulo">¿Tienes dudas?</h2>
-        <p class="gorra-dudas-subtitulo">Contáctanos y te ayudamos en menos de 24 horas</p>
-      </div>
-      <div class="gorra-dudas-accion">
-        <span class="gorra-whatsapp-icono" aria-hidden="true">
-          <svg class="gorra-icono-svg" viewBox="0 0 24 24">
-            <path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.5 14.2c-.2.6-1.3 1.1-1.8 1.2-.5.1-1.1.1-1.8-.1-.4-.1-1-.3-1.7-.7-3-1.3-4.9-4.3-5.1-4.5-.1-.2-1.2-1.6-1.2-3.1s.8-2.2 1.1-2.5c.3-.3.6-.4.8-.4h.6c.2 0 .5-.1.7.5.3.6.9 2.1 1 2.3.1.2.1.4 0 .6-.1.2-.2.4-.4.6-.2.2-.4.4-.5.6-.2.2-.4.4-.2.7.2.4.9 1.5 2 2.4 1.4 1.2 2.5 1.6 2.9 1.8.4.2.6.1.8-.1.2-.2.9-1.1 1.2-1.5.2-.4.5-.3.8-.2.3.1 2.1 1 2.5 1.2.4.2.6.3.7.4.1.2.1.8-.2 1.4z" fill="currentColor"/>
-          </svg>
-        </span>
-        <a href="https://wa.me/?text=Hola%2C%20quiero%20consultar%20por%20el%20cat%C3%A1logo%20de%20gorras" class="gorra-boton gorra-boton-cta">
-          <span>Escríbenos por WhatsApp</span>
-          <span aria-hidden="true">&#8250;</span>
-        </a>
-      </div>
-    </section>
-  </div>
-
-  <!-- [BOTÓN FLOTANTE DE WHATSAPP EN MÓVIL (REDONDO)] -->
-  <a href="https://wa.me/?text=Hola%2C%20quiero%20consultar%20por%20el%20cat%C3%A1logo%20de%20gorras" class="gorra-boton gorra-whatsapp-flotante" aria-label="Consultar por WhatsApp">
-    <svg class="gorra-icono-svg" viewBox="0 0 24 24" aria-hidden="true">
-      <path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.5 14.2c-.2.6-1.3 1.1-1.8 1.2-.5.1-1.1.1-1.8-.1-.4-.1-1-.3-1.7-.7-3-1.3-4.9-4.3-5.1-4.5-.1-.2-1.2-1.6-1.2-3.1s.8-2.2 1.1-2.5c.3-.3.6-.4.8-.4h.6c.2 0 .5-.1.7.5.3.6.9 2.1 1 2.3.1.2.1.4 0 .6-.1.2-.2.4-.4.6-.2.2-.4.4-.5.6-.2.2-.4.4-.2.7.2.4.9 1.5 2 2.4 1.4 1.2 2.5 1.6 2.9 1.8.4.2.6.1.8-.1.2-.2.9-1.1 1.2-1.5.2-.4.5-.3.8-.2.3.1 2.1 1 2.5 1.2.4.2.6.3.7.4.1.2.1.8-.2 1.4z" fill="currentColor"/>
-    </svg>
+  <a href="{{ whatsapp_base_url|default:'https://wa.me/' }}?text=Hola%2C%20quiero%20consultar%20por%20el%20cat%C3%A1logo%20de%20gorras" target="_blank" rel="noopener noreferrer" class="gorra-boton gorra-whatsapp-flotante" aria-label="Consultar por WhatsApp">
+    {% include "catalogo/partials/icono_whatsapp.html" %}
   </a>
+
+  {% if gorras %}
+    {% include "catalogo/partials/modal_galeria.html" %}
+    <script src="{% static 'catalogo/js/galeria.js' %}" defer></script>
+  {% endif %}
+
+  {% include "catalogo/partials/modal_carrito.html" %}
+  <script src="{% static 'catalogo/js/carrito.js' %}" defer></script>
 {% endblock %}

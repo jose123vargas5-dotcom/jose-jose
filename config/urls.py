@@ -19,8 +19,12 @@ from django.conf.urls.static import static
 from django.contrib import admin
 from django.urls import include, path
 
+_admin_path = settings.ADMIN_URL.strip().lstrip('/')
+if _admin_path and not _admin_path.endswith('/'):
+    _admin_path = f'{_admin_path}/'
+
 urlpatterns = [
-    path('admin/', admin.site.urls),
+    path(_admin_path or 'admin/', admin.site.urls),
     path('', include('catalogo.urls')),
 ]
 

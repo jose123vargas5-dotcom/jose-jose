@@ -1,0 +1,27 @@
+{% load static %}
+<div id="gorra-modal" class="gorra-modal" role="dialog" aria-modal="true" aria-labelledby="gorra-modal-titulo" hidden>
+  <div class="gorra-modal-dialogo">
+    <button type="button" class="gorra-boton gorra-modal-cerrar" aria-label="Cerrar galería">&times;</button>
+    <div class="gorra-modal-visor">
+      <img id="gorra-modal-img" class="gorra-modal-img" src="{{ marcador_url|default:'' }}{% if not marcador_url %}{% static 'catalogo/img/sin-imagen.webp' %}{% endif %}" alt="" width="600" height="600" decoding="async">
+      <span id="gorra-modal-cargando" class="gorra-modal-cargando" role="status" aria-live="polite" hidden>Cargando fotos...</span>
+      <button type="button" class="gorra-boton gorra-modal-nav gorra-modal-prev" aria-label="Foto anterior" hidden>&#8249;</button>
+      <button type="button" class="gorra-boton gorra-modal-nav gorra-modal-next" aria-label="Foto siguiente" hidden>&#8250;</button>
+      <span id="gorra-modal-contador" class="gorra-modal-contador" hidden>1 / 1</span>
+    </div>
+    <div id="gorra-modal-miniaturas" class="gorra-modal-miniaturas" role="region" aria-label="Miniaturas de la gorra" hidden></div>
+    <div class="gorra-modal-pie">
+      <div class="gorra-modal-info">
+        <h2 id="gorra-modal-titulo" class="gorra-card-titulo gorra-modal-titulo"></h2>
+        <p id="gorra-modal-precio" class="gorra-card-precio gorra-modal-precio"></p>
+      </div>
+      <div class="gorra-modal-acciones">
+        <button type="button" id="gorra-modal-agregar-carrito" class="gorra-boton gorra-modal-carrito">+ Agregar a consulta</button>
+        <a id="gorra-modal-whatsapp" href="{{ whatsapp_base_url|default:'https://wa.me/' }}" target="_blank" rel="noopener noreferrer" class="gorra-boton gorra-boton-cta gorra-modal-whatsapp">
+          <span>Consultar por WhatsApp</span>
+          <span aria-hidden="true">&#8250;</span>
+        </a>
+      </div>
+    </div>
+  </div>
+</div>

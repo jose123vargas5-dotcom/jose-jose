@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Política de privacidad — Caps Rough{% endblock %}
+{% block meta_description %}Cómo tratamos los datos personales en Caps Rough y nuestra política de transparencia.{% endblock %}
+{% block content %}
+  <article class="container py-5 gorra-politica">
+    <header class="gorra-politica-cabecera">
+      <p class="gorra-seccion-subtitulo">
+        <span class="gorra-linea-decorativa" aria-hidden="true"></span>
+        <span>TRANSPARENCIA</span>
+      </p>
+      <h1 class="gorra-titulo">Política de <span class="gorra-texto-acento">privacidad</span></h1>
+      <p class="gorra-politica-bajada">Navegas el catálogo sin crear cuentas ni formularios invasivos. Solo solicitamos lo necesario cuando decides coordinar una compra.</p>
+    </header>
+
+    <div class="gorra-politica-cuerpo">
+      <section class="gorra-politica-bloque">
+        <h2 class="gorra-politica-titulo">1. Datos que recopilamos</h2>
+        <p>El sitio público de Caps Rough no exige registro ni almacena datos personales en formularios web. Al pulsar «Consultar», la conversación continúa voluntariamente en WhatsApp, donde nos indicas nombre, comuna o dirección únicamente para cotizar y despachar tu pedido.</p>
+      </section>
+
+      <section class="gorra-politica-bloque">
+        <h2 class="gorra-politica-titulo">2. Uso de la información y fotografías</h2>
+        <p>No vendemos, cedemos ni compartimos tus datos con terceros ajenos al despacho de tu compra. Las fotografías mostradas en el catálogo y en la sección de clientes satisfechos se optimizan eliminando automáticamente sus metadatos EXIF y de ubicación GPS.</p>
+      </section>
+
+      <section class="gorra-politica-bloque">
+        <h2 class="gorra-politica-titulo">3. Tus derechos</h2>
+        <p>En cualquier momento puedes solicitar la actualización o eliminación de tus datos de contacto o de un testimonio publicado escribiéndonos por WhatsApp.</p>
+      </section>
+    </div>
+
+    <div class="gorra-politica-pie">
+      <a href="{% url 'catalogo:lista' %}" class="gorra-boton gorra-boton-cta">Volver al catálogo</a>
+      <a href="{% url 'catalogo:politica_cookies' %}" class="gorra-boton">Ver política de cookies</a>
+    </div>
+  </article>
+{% endblock %}
