@@ -102,7 +102,7 @@
               class="card h-100 gorra-card"
               data-gorra-slug="{{ gorra.slug }}"
               data-gorra-nombre="{{ gorra.nombre }}"
-              data-gorra-precio="${{ gorra.precio|floatformat:"0g" }} CLP"
+              data-gorra-precio="${{ gorra.precio|floatformat:"0g" }} pesos chilenos"
               data-gorra-precio-num="{{ gorra.precio|floatformat:"0" }}"
               data-gorra-whatsapp="{{ whatsapp_base_url|default:'https://wa.me/' }}?text=Hola%2C%20me%20interesa%20la%20gorra%20c%C3%B3digo%20{{ gorra.nombre|urlencode }}"
               data-gorra-fotos-url="{% url 'catalogo:gorra_fotos' gorra.slug %}"
@@ -129,7 +129,7 @@
               <div class="card-body gorra-card-body">
                 <h3 class="card-title h5 gorra-card-titulo">{{ gorra.nombre }}</h3>
                 <div class="gorra-card-pie">
-                  <p class="card-text gorra-card-precio">${{ gorra.precio|floatformat:"0g" }} <span class="gorra-moneda">CLP</span></p>
+                  <p class="card-text gorra-card-precio">${{ gorra.precio|floatformat:"0g" }} <span class="gorra-moneda">pesos chilenos</span></p>
                   <a href="{{ whatsapp_base_url|default:'https://wa.me/' }}?text=Hola%2C%20me%20interesa%20la%20gorra%20c%C3%B3digo%20{{ gorra.nombre|urlencode }}" target="_blank" rel="noopener noreferrer" class="gorra-boton gorra-card-agregar" aria-label="Consultar por {{ gorra.nombre }}">
                     <span>Consultar</span>
                     <span aria-hidden="true">&#8250;</span>
