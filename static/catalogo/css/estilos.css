@@ -237,6 +237,13 @@ button:focus-visible,
   padding: 0.35rem 0.65rem;
 }
 
+@media (max-width: 767.98px) {
+  .gorra-hero-etiqueta {
+    top: var(--espaciado-md);
+    bottom: auto;
+  }
+}
+
 .gorra-hero-abrir {
   cursor: pointer;
 }
